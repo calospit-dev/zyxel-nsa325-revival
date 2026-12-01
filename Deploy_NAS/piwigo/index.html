@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Piwigo Hub · Galleria Foto & Video (Calos Vault NAS)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #080d16;
+      --sidebar-bg: #0d1522;
+      --sidebar-border: rgba(255, 255, 255, 0.08);
+      --card-bg: #121c2c;
+      --card-hover: #18253a;
+      --text-main: #f8fafc;
+      --text-sub: #94a3b8;
+      --primary: #ff7a45;
+      --primary-hover: #f95f24;
+      --border-ui: rgba(255, 255, 255, 0.08);
+      --border-glow: rgba(255, 122, 69, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Left Sidebar */
+    aside {
+      width: 320px;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--sidebar-border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      transition: transform 0.3s ease;
+      z-index: 100;
+    }
+
+    @media (max-width: 900px) {
+      aside {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        transform: translateX(-100%);
+        box-shadow: 10px 0 30px rgba(0,0,0,0.6);
+      }
+      aside.open {
+        transform: translateX(0);
+      }
+    }
+
+    .side-brand {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--sidebar-border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      box-shadow: 0 4px 12px var(--border-glow);
+    }
+    .brand-name {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.02em;
+    }
+    .brand-tag {
+      font-size: 0.72rem;
+      color: var(--text-sub);
+    }
+
+    .cat-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 12px;
+    }
+    .cat-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-sub);
+      margin: 18px 8px 8px;
+    }
+    .cat-title:first-child { margin-top: 4px; }
+
+    .cat-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 10px;
+      color: #cbd5e1;
+      font-size: 0.88rem;
+      cursor: pointer;
+      margin-bottom: 3px;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+    .cat-item:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+    }
+    .cat-item.active {
+      background: rgba(255, 122, 69, 0.15);
+      color: var(--primary);
+      font-weight: 700;
+      border: 1px solid rgba(255, 122, 69, 0.3);
+    }
+    .badge-cnt {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-family: 'JetBrains Mono', monospace;
+      color: #94a3b8;
+    }
+    .cat-item.active .badge-cnt {
+      background: var(--primary);
+      color: #040914;
+      font-weight: 700;
+    }
+
+    .sub-cat {
+      margin-left: 16px;
+      padding-left: 10px;
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 6px;
+      display: none;
+    }
+    .sub-cat.expanded {
+      display: block;
+    }
+
+    /* Main Content */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      height: 100vh;
+    }
+
+    /* Topbar */
+    header {
+      background: rgba(13, 21, 34, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--sidebar-border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .btn-mobile-menu {
+      display: none;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-ui);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+    @media (max-width: 900px) {
+      .btn-mobile-menu { display: block; }
+    }
+    .curr-cat-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    .curr-cat-sub {
+      font-size: 0.8rem;
+      color: var(--text-sub);
+    }
+    .btn-portal {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-ui);
+      border-radius: 10px;
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .btn-portal:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Gallery Grid */
+    .gallery-container {
+      padding: 24px;
+      flex: 1;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-ui);
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+      border-color: var(--border-glow);
+      background: var(--card-hover);
+    }
+    .card-thumb-wrap {
+      width: 100%;
+      height: 170px;
+      position: relative;
+      background: #06090e;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s ease;
+    }
+    .card:hover .card-thumb {
+      transform: scale(1.05);
+    }
+    .badge-vid {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(255, 122, 69, 0.95);
+      color: #040914;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+    }
+    .card-body {
+      padding: 12px 14px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card-fname {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #f1f5f9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 6px;
+    }
+    .card-meta {
+      font-size: 0.75rem;
+      color: var(--text-sub);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .btn-dl-sm {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-ui);
+      color: #cbd5e1;
+      padding: 3px 8px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 0.72rem;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+    .btn-dl-sm:hover {
+      background: var(--primary);
+      color: #040914;
+      border-color: var(--primary);
+    }
+
+    /* Loading state */
+    .loading-box {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-sub);
+      font-size: 1rem;
+    }
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 3px solid rgba(255, 122, 69, 0.2);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 16px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Cinema Modal Viewer */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 13, 0.96);
+      backdrop-filter: blur(16px);
+      z-index: 1000;
+      flex-direction: column;
+    }
+    .modal.open {
+      display: flex;
+    }
+    .modal-bar {
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-ui);
+      background: rgba(13, 21, 34, 0.8);
+    }
+    .modal-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .modal-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .m-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-ui);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .m-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+    .m-btn.primary {
+      background: var(--primary);
+      color: #040914;
+      border-color: var(--primary);
+    }
+    .m-btn.primary:hover {
+      background: var(--primary-hover);
+    }
+    .modal-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 20px;
+      overflow: hidden;
+    }
+    .stage-media {
+      max-width: 100%;
+      max-height: 85vh;
+      object-fit: contain;
+      border-radius: 8px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+    }
+    .nav-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 48px;
+      height: 48px;
+      background: rgba(13, 21, 34, 0.7);
+      border: 1px solid var(--border-ui);
+      border-radius: 50%;
+      color: #fff;
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .nav-arrow:hover {
+      background: var(--primary);
+      color: #040914;
+    }
+    .nav-arrow.prev { left: 24px; }
+    .nav-arrow.next { right: 24px; }
+  </style>
+</head>
+<body>
+
+  <!-- ASIDE / CATEGORIE -->
+  <aside id="sidebar">
+    <div class="side-brand">
+      <div class="brand-icon">📸</div>
+      <div>
+        <div class="brand-name">Piwigo Hub</div>
+        <div class="brand-tag">Calos Vault · Google-Foto</div>
+      </div>
+    </div>
+
+    <div class="cat-container" id="catTree">
+      <div class="loading-box">
+        <div class="spinner"></div>
+        <span>Caricamento categorie...</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CONTENUTO PRINCIPALE -->
+  <main>
+    <header>
+      <div class="top-left">
+        <button class="btn-mobile-menu" onclick="toggleSidebar()">☰</button>
+        <div>
+          <div class="curr-cat-title" id="currentCategoryTitle">Seleziona una Cartella</div>
+          <div class="curr-cat-sub" id="currentCategorySub">Archivio fotografico e video del NAS</div>
+        </div>
+      </div>
+
+      <a href="/pkg/portal/" class="btn-portal">
+        <span>🚪</span>
+        <span>Torna al Portale</span>
+      </a>
+    </header>
+
+    <div class="gallery-container">
+      <div class="grid" id="photoGrid">
+        <div class="loading-box">
+          <p>Scegli un album o un mese dalla colonna sinistra per visualizzare le foto.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- MODAL CINEMA VIEWER -->
+  <div class="modal" id="viewerModal">
+    <div class="modal-bar">
+      <div class="modal-title" id="mFileName">20200101_014355.mp4</div>
+      <div class="modal-actions">
+        <button class="m-btn" id="mBtnFs" onclick="toggleModalFullscreen()">⛶ Schermo Intero</button>
+        <a class="m-btn primary" id="mBtnDl" href="#" download>⬇ Scarica Originale</a>
+        <button class="m-btn" onclick="closeModal()">✕ Chiudi</button>
+      </div>
+    </div>
+
+    <div class="modal-stage" id="mStage">
+      <button class="nav-arrow prev" onclick="prevItem()">‹</button>
+      <div id="mContent"></div>
+      <button class="nav-arrow next" onclick="nextItem()">›</button>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = `http://${window.location.hostname || "localhost"}:8088/api/gallery`;
+    let currentItems = [];
+    let currentIndex = 0;
+
+    function toggleSidebar() {
+      document.getElementById("sidebar").classList.toggle("open");
+    }
+
+    async function loadTree() {
+      try {
+        const res = await fetch(API_BASE + "/tree");
+        const data = await res.json();
+        renderTree(data);
+      } catch (err) {
+        document.getElementById("catTree").innerHTML = '<p style="color:#ef4444;padding:12px;">Errore caricamento categorie dal NAS.</p>';
+      }
+    }
+
+    function renderTree(data) {
+      let html = '<div class="cat-title">01 · Album ed Eventi</div>';
+      
+      if (data.events) {
+        data.events.forEach(ev => {
+          html += `
+            <div class="cat-item" onclick="loadFolder('${ev.path}', '${ev.name}', this)">
+              <span>🏖️ ${ev.name}</span>
+              <span class="badge-cnt">${ev.count}</span>
+            </div>`;
+        });
+      }
+
+      html += '<div class="cat-title" style="margin-top:20px;">02 · Cronologia per Anno (Recenti in Alto)</div>';
+      
+      if (data.timeline) {
+        // Ordine cronologico decrescente: anni recenti in alto (es. 2025 -> 2004)
+        data.timeline.sort((a, b) => b.year.localeCompare(a.year));
+
+        data.timeline.forEach(t => {
+          if (t.months) {
+            // Mesi ordinati dal più recente (es. Dicembre -> Gennaio)
+            t.months.sort((a, b) => b.name.localeCompare(a.name));
+          }
+          html += `
+            <div class="cat-item" onclick="toggleYear('${t.year}')">
+              <span>📁 Anno ${t.year}</span>
+              <span class="badge-cnt">${t.count}</span>
+            </div>
+            <div class="sub-cat" id="yr-${t.year}">
+              ${t.months.map(m => `
+                <div class="cat-item" onclick="loadFolder('${m.path}', '${t.year} · ${m.name}', this)">
+                  <span>📅 ${m.name}</span>
+                  <span class="badge-cnt">${m.count}</span>
+                </div>
+              `).join('')}
+            </div>`;
+        });
+      }
+
+      document.getElementById("catTree").innerHTML = html;
+
+      // Carica il primo album di default
+      if (data.events && data.events.length > 0) {
+        const first = data.events[0];
+        loadFolder(first.path, first.name, document.querySelector('.cat-item'));
+      }
+    }
+
+    function toggleYear(yr) {
+      const el = document.getElementById('yr-' + yr);
+      if (el) el.classList.toggle('expanded');
+    }
+
+    async function loadFolder(folderPath, label, elem) {
+      if (elem) {
+        document.querySelectorAll('.cat-item').forEach(c => c.classList.remove('active'));
+        elem.classList.add('active');
+      }
+      if (window.innerWidth <= 900) {
+        document.getElementById("sidebar").classList.remove("open");
+      }
+
+      document.getElementById("currentCategoryTitle").textContent = label;
+      document.getElementById("currentCategorySub").textContent = "Caricamento file in corso...";
+      document.getElementById("photoGrid").innerHTML = '<div class="loading-box"><div class="spinner"></div><span>Caricamento foto e video...</span></div>';
+
+      try {
+        const res = await fetch(API_BASE + `/items?folder=${encodeURIComponent(folderPath)}`);
+        const data = await res.json();
+        currentItems = data.items || [];
+        document.getElementById("currentCategorySub").textContent = `${currentItems.length} file multimediali presenti`;
+        renderGrid(currentItems);
+      } catch (err) {
+        document.getElementById("photoGrid").innerHTML = '<p style="color:#ef4444;">Impossibile recuperare i file di questa cartella.</p>';
+      }
+    }
+
+    function formatSize(bytes) {
+      if (bytes < 1024*1024) return (bytes/1024).toFixed(0) + ' KB';
+      return (bytes/(1024*1024)).toFixed(1) + ' MB';
+    }
+
+    function renderGrid(items) {
+      if (items.length === 0) {
+        document.getElementById("photoGrid").innerHTML = '<p style="color:var(--text-sub);padding:30px;">Nessun file presente in questa cartella.</p>';
+        return;
+      }
+
+      let html = '';
+      items.forEach((item, idx) => {
+        const viewUrl = `http://${window.location.hostname || 'localhost'}:8088/api/gallery/view?file=${encodeURIComponent(item.path)}`;
+        const dlUrl = `http://${window.location.hostname || 'localhost'}:8088/api/gallery/download?file=${encodeURIComponent(item.path)}`;
+
+        html += `
+          <div class="card" onclick="openViewer(${idx})">
+            <div class="card-thumb-wrap">
+              ${item.is_video ? `
+                <div class="badge-vid">🎬 VIDEO</div>
+                <video src="${viewUrl}" preload="metadata" muted class="card-thumb"></video>
+              ` : `
+                <img src="${viewUrl}" loading="lazy" class="card-thumb" alt="${item.name}">
+              `}
+            </div>
+            <div class="card-body">
+              <div class="card-fname" title="${item.name}">${item.name}</div>
+              <div class="card-meta">
+                <span>${formatSize(item.size)}</span>
+                <a href="${dlUrl}" class="btn-dl-sm" onclick="event.stopPropagation()">⬇ Scarica</a>
+              </div>
+            </div>
+          </div>`;
+      });
+
+      document.getElementById("photoGrid").innerHTML = html;
+    }
+
+    function openViewer(idx) {
+      currentIndex = idx;
+      const item = currentItems[currentIndex];
+      if (!item) return;
+
+      const viewUrl = `http://${window.location.hostname || 'localhost'}:8088/api/gallery/view?file=${encodeURIComponent(item.path)}`;
+      const dlUrl = `http://${window.location.hostname || 'localhost'}:8088/api/gallery/download?file=${encodeURIComponent(item.path)}`;
+
+      document.getElementById("mFileName").textContent = item.name;
+      document.getElementById("mBtnDl").href = dlUrl;
+
+      const stage = document.getElementById("mContent");
+      if (item.is_video) {
+        stage.innerHTML = `<video controls autoplay class="stage-media" src="${viewUrl}"></video>`;
+      } else {
+        stage.innerHTML = `<img class="stage-media" src="${viewUrl}" alt="${item.name}">`;
+      }
+
+      document.getElementById("viewerModal").classList.add("open");
+    }
+
+    function closeModal() {
+      const stage = document.getElementById("mContent");
+      const vid = stage.querySelector("video");
+      if (vid) vid.pause();
+      stage.innerHTML = "";
+      document.getElementById("viewerModal").classList.remove("open");
+    }
+
+    function prevItem() {
+      if (currentIndex > 0) openViewer(currentIndex - 1);
+    }
+
+    function nextItem() {
+      if (currentIndex < currentItems.length - 1) openViewer(currentIndex + 1);
+    }
+
+    function toggleModalFullscreen() {
+      const m = document.getElementById("viewerModal");
+      if (!document.fullscreenElement) {
+        m.requestFullscreen().catch(err => alert(err.message));
+      } else {
+        document.exitFullscreen();
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (!document.getElementById("viewerModal").classList.contains("open")) return;
+      if (e.key === "Escape") closeModal();
+      if (e.key === "ArrowLeft") prevItem();
+      if (e.key === "ArrowRight") nextItem();
+    });
+
+    window.onload = loadTree;
+  </script>
+</body>
+</html>

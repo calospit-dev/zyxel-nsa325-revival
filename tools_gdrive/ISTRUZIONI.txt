@@ -1,0 +1,18 @@
+===============================================================================
+  CALOS VAULT - STRUMENTO DI COLLEGAMENTO GOOGLE DRIVE PER NAS (NSA325 v2)
+===============================================================================
+
+COME UTILIZZARE QUESTO STRUMENTO (30 SECONDI):
+1. Fai doppio clic su 'COLLEGA_GOOGLE_DRIVE.bat'.
+2. Inserisci il tuo indirizzo email Google (es. your-email@example.com).
+3. Si aprirà in automatico il tuo browser per autorizzare l'accesso OAuth.
+4. Clicca su 'Consenti'.
+5. Lo strumento configurerà il NAS in automatico e potrai avviare subito
+   il download dei tuoi file sul disco SATA 4TB!
+
+Cartella di destinazione su Windows:
+\\192.168.1.100\Google-Drive\<tua-email>\
+
+Pannello Web Live del NAS:
+http://192.168.1.100/pkg/gdrive/
+===============================================================================

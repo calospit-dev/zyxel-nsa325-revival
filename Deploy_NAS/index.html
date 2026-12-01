@@ -1,0 +1,2202 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Calos Vault · TrueNAS SCALE Core (Zyxel NSA325 v2)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-body: #0b0f17;
+            --bg-sidebar: #111722;
+            --bg-card: #161e2b;
+            --bg-card-hover: #1c2637;
+            --border-ui: #1e293b;
+            --border-light: #2d3b4e;
+            
+            --accent-cyan: #00bcd4;
+            --accent-cyan-glow: rgba(0, 188, 212, 0.35);
+            --accent-green: #2ecc71;
+            --accent-orange: #f39c12;
+            --accent-blue: #3498db;
+            --accent-red: #e74c3c;
+            --accent-purple: #9b59b6;
+            
+            --text-main: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body, html {
+            height: 100%;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* 1. LOGIN SCREEN */
+        #login-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: radial-gradient(circle at 50% 30%, #151e2d 0%, #080b11 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+
+        #login-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .login-topbar {
+            position: absolute;
+            top: 24px;
+            right: 32px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        .login-lang-select {
+            background: var(--bg-card);
+            border: 1px solid var(--border-ui);
+            color: var(--text-main);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .login-card {
+            width: 480px;
+            background: rgba(22, 30, 43, 0.90);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--border-ui);
+            border-radius: 14px;
+            padding: 38px 40px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75);
+            text-align: center;
+        }
+
+        .login-logo {
+            width: 62px;
+            height: 62px;
+            margin: 0 auto 16px;
+            background: linear-gradient(135deg, #00bcd4 0%, #0288d1 100%);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            font-weight: 800;
+            color: #fff;
+            box-shadow: 0 0 28px var(--accent-cyan-glow);
+        }
+
+        .login-title {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            color: #fff;
+        }
+
+        .login-model-badge {
+            display: inline-block;
+            margin-top: 6px;
+            background: rgba(0, 188, 212, 0.12);
+            color: var(--accent-cyan);
+            border: 1px solid rgba(0, 188, 212, 0.3);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 20px;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+
+        .login-subtitle {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 14px;
+            margin-bottom: 24px;
+        }
+
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            text-align: left;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .form-input {
+            width: 100%;
+            background: #0d131c;
+            border: 1px solid var(--border-ui);
+            border-radius: 8px;
+            padding: 12px 14px;
+            color: #fff;
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .form-input:focus {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 0 3px rgba(0, 188, 212, 0.18);
+        }
+
+        .toggle-pw {
+            position: absolute;
+            right: 12px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .toggle-pw:hover {
+            color: var(--accent-cyan);
+        }
+
+        .login-hint {
+            font-size: 11px;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .login-options {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .login-options input[type="checkbox"] {
+            accent-color: var(--accent-cyan);
+            cursor: pointer;
+        }
+
+        .login-btn-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .btn-login-user {
+            background: #1e293b;
+            color: #fff;
+            border: 1px solid var(--border-light);
+            padding: 13px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.2s;
+        }
+
+        .btn-login-user:hover {
+            background: #28374d;
+            border-color: var(--accent-blue);
+            transform: translateY(-1px);
+        }
+
+        .btn-login-user span.sub {
+            font-size: 10px;
+            font-weight: 400;
+            color: var(--text-secondary);
+        }
+
+        .btn-login-admin {
+            background: linear-gradient(135deg, #00bcd4 0%, #0288d1 100%);
+            color: #fff;
+            border: none;
+            padding: 13px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            box-shadow: 0 4px 15px rgba(0, 188, 212, 0.35);
+            transition: all 0.2s;
+        }
+
+        .btn-login-admin:hover {
+            box-shadow: 0 6px 20px rgba(0, 188, 212, 0.55);
+            transform: translateY(-1px);
+        }
+
+        .btn-login-admin span.sub {
+            font-size: 10px;
+            font-weight: 400;
+            color: rgba(255,255,255,0.85);
+        }
+
+        .login-footer-note {
+            margin-top: 20px;
+            font-size: 11px;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border-ui);
+            padding-top: 14px;
+        }
+
+        /* 2. APP LAYOUT */
+        #app-layout {
+            display: flex;
+            height: 100%;
+            width: 100%;
+        }
+
+        /* SIDEBAR */
+        #sidebar {
+            width: 250px;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border-ui);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            z-index: 10;
+        }
+
+        .brand-header {
+            height: 60px;
+            display: flex;
+            align-items: center;
+            padding: 0 18px;
+            gap: 12px;
+            border-bottom: 1px solid var(--border-ui);
+        }
+
+        .brand-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #00bcd4, #0288d1);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 16px;
+            color: #fff;
+        }
+
+        .brand-title {
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .brand-badge {
+            font-size: 9px;
+            background: rgba(0, 188, 212, 0.15);
+            color: var(--accent-cyan);
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-left: auto;
+            font-weight: 700;
+        }
+
+        .sidebar-menu {
+            flex: 1;
+            padding: 14px 10px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .menu-section-label {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            padding: 10px 10px 4px;
+            letter-spacing: 0.8px;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 9px 14px;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .menu-item:hover {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .menu-item.active {
+            color: #fff;
+            background: rgba(0, 188, 212, 0.14);
+            border-left: 3px solid var(--accent-cyan);
+            font-weight: 600;
+        }
+
+        .menu-item svg {
+            width: 17px;
+            height: 17px;
+            stroke-width: 2;
+            flex-shrink: 0;
+        }
+
+        .sidebar-footer {
+            padding: 12px 16px;
+            border-top: 1px solid var(--border-ui);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+        }
+
+        .user-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .user-avatar {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--accent-cyan);
+            color: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .btn-logout {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px 6px;
+            border-radius: 4px;
+            transition: color 0.15s;
+        }
+
+        .btn-logout:hover {
+            color: var(--accent-red);
+        }
+
+        /* MAIN CONTENT AREA */
+        #content-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: var(--bg-body);
+        }
+
+        #topbar {
+            height: 60px;
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border-ui);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            flex-shrink: 0;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .page-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .live-status-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(243, 156, 18, 0.15);
+            border: 1px solid rgba(243, 156, 18, 0.35);
+            color: var(--accent-orange);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            animation: pulse-orange 2s infinite;
+        }
+
+        @keyframes pulse-orange {
+            0% { box-shadow: 0 0 0 0 rgba(243, 156, 18, 0.4); }
+            70% { box-shadow: 0 0 0 8px rgba(243, 156, 18, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(243, 156, 18, 0); }
+        }
+
+        .pulse-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: currentColor;
+        }
+
+        .topbar-metrics {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .metric-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .metric-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        #main-viewport {
+            flex: 1;
+            padding: 22px;
+            overflow-y: auto;
+        }
+
+        .view-tab {
+            display: none;
+            animation: fadeIn 0.15s ease-in-out;
+            height: 100%;
+        }
+
+        .view-tab.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(3px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .grid-dashboard {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 16px;
+        }
+
+        .col-12 { grid-column: span 12; }
+        .col-6  { grid-column: span 6; }
+        .col-4  { grid-column: span 4; }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-ui);
+            border-radius: 12px;
+            padding: 20px;
+            position: relative;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 12px;
+        }
+
+        .card-title {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .gauge-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 30px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 6px;
+        }
+
+        .progress-bar-bg {
+            height: 8px;
+            background: #0d131c;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            background: linear-gradient(90deg, #00bcd4, #3498db);
+            transition: width 0.3s ease;
+        }
+
+        .progress-bar-fill.orange { background: linear-gradient(90deg, #f39c12, #e67e22); }
+        .progress-bar-fill.green  { background: linear-gradient(90deg, #2ecc71, #27ae60); }
+
+        .custom-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            text-align: left;
+        }
+
+        .custom-table th {
+            padding: 10px 14px;
+            background: #0d131c;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.6px;
+            border-bottom: 1px solid var(--border-ui);
+        }
+
+        .custom-table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            color: var(--text-main);
+        }
+
+        .custom-table tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .badge-pill {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .badge-green { background: rgba(46, 204, 113, 0.15); color: var(--accent-green); border: 1px solid rgba(46,204,113,0.3); }
+        .badge-cyan  { background: rgba(0, 188, 212, 0.15); color: var(--accent-cyan); border: 1px solid rgba(0,188,212,0.3); }
+        .badge-orange{ background: rgba(243, 156, 18, 0.15); color: var(--accent-orange); border: 1px solid rgba(243,156,18,0.3); }
+        .badge-blue  { background: rgba(52, 152, 219, 0.15); color: var(--accent-blue); border: 1px solid rgba(52,152,219,0.3); }
+        .badge-purple{ background: rgba(155, 89, 182, 0.15); color: var(--accent-purple); border: 1px solid rgba(155,89,182,0.3); }
+        .badge-gray  { background: rgba(148, 163, 184, 0.12); color: var(--text-secondary); border: 1px solid rgba(148,163,184,0.25); }
+
+        .btn-action {
+            background: #1e293b;
+            color: var(--accent-cyan);
+            border: 1px solid rgba(0, 188, 212, 0.3);
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .btn-action:hover {
+            background: var(--accent-cyan);
+            color: #000;
+        }
+
+        /* ========================================================= */
+        /* 3. BROWSER FILE (FILE EXPLORER) - FEDELE AL TUO SCREENSHOT */
+        /* ========================================================= */
+        .browser-file-container {
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 130px);
+            background: var(--bg-card);
+            border: 1px solid var(--border-ui);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .bf-topbar {
+            height: 48px;
+            background: #0d131c;
+            border-bottom: 1px solid var(--border-ui);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+        }
+
+        .bf-breadcrumbs {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .bf-breadcrumbs span.sep {
+            color: var(--text-muted);
+        }
+
+        .bf-btn-up {
+            background: #1e293b;
+            color: var(--accent-cyan);
+            border: 1px solid rgba(0, 188, 212, 0.3);
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .bf-btn-up:hover {
+            background: var(--accent-cyan);
+            color: #000;
+        }
+
+        .bf-main {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* ALBERO A SINISTRA (Come nello screenshot Zyxel) */
+        .bf-tree-pane {
+            width: 260px;
+            background: #0f1622;
+            border-right: 1px solid var(--border-ui);
+            overflow-y: auto;
+            padding: 12px 8px;
+            flex-shrink: 0;
+        }
+
+        .tree-root-item {
+            font-size: 13px;
+            font-weight: 700;
+            color: #fff;
+            padding: 6px 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .tree-sub-list {
+            padding-left: 18px;
+            margin-top: 4px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .tree-folder-node {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .tree-folder-node:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .tree-folder-node.active {
+            background: rgba(0, 188, 212, 0.15);
+            color: var(--accent-cyan);
+            font-weight: 600;
+        }
+
+        .tree-folder-node svg {
+            width: 15px;
+            height: 15px;
+            flex-shrink: 0;
+            color: var(--accent-cyan);
+        }
+
+        /* TABELLA FILE A DESTRA */
+        .bf-files-pane {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .file-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            padding: 10px 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            font-size: 13px;
+            align-items: center;
+            cursor: pointer;
+            transition: background 0.1s;
+        }
+
+        .file-row:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .file-row.selected {
+            background: rgba(0, 188, 212, 0.12);
+        }
+
+        .file-name-col {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #fff;
+            font-weight: 500;
+        }
+
+        .file-icon {
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .file-meta-col {
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* BARRA STRUMENTI INFERIORE (Come nello screenshot Zyxel) */
+        .bf-bottom-toolbar {
+            height: 48px;
+            background: #0d131c;
+            border-top: 1px solid var(--border-ui);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+        }
+
+        .toolbar-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .toolbar-icon-btn {
+            width: 32px;
+            height: 32px;
+            background: #16202e;
+            border: 1px solid var(--border-ui);
+            border-radius: 6px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .toolbar-icon-btn:hover {
+            background: var(--accent-cyan);
+            color: #000;
+            border-color: var(--accent-cyan);
+        }
+
+        .toolbar-status {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* TOGGLE SWITCHES PER PACKAGE */
+        .pkg-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .pkg-card {
+            background: #0d131c;
+            border: 1px solid var(--border-ui);
+            border-radius: 10px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: all 0.2s;
+        }
+
+        .pkg-card:hover {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+        }
+
+        .pkg-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .pkg-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .pkg-desc {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.4;
+            min-height: 34px;
+        }
+
+        .pkg-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: auto;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* SWITCH TOGGLE */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 38px;
+            height: 20px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #1e293b;
+            transition: .2s;
+            border-radius: 20px;
+            border: 1px solid var(--border-ui);
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 14px;
+            width: 14px;
+            left: 2px;
+            bottom: 2px;
+            background-color: #94a3b8;
+            transition: .2s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: rgba(46, 204, 113, 0.25);
+            border-color: var(--accent-green);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(18px);
+            background-color: var(--accent-green);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. LOGIN -->
+    <div id="login-screen">
+        <div class="login-topbar">
+            <span>Lingua / Language:</span>
+            <select class="login-lang-select" id="lang-select" onchange="changeLanguage(this.value)">
+                <option value="it" selected>Italiano</option>
+                <option value="en">English</option>
+                <option value="es">Español</option>
+                <option value="de">Deutsch</option>
+                <option value="fr">Français</option>
+            </select>
+            <a href="/r51009,/adv,/loginwrap.html" class="btn-action" style="text-decoration: none; padding: 6px 12px; font-size: 12px; display: inline-flex; align-items: center; gap: 6px;" title="Passa all'interfaccia classica di fabbrica Zyxel">
+                <span>🏛️</span>
+                <span>Interfaccia Classica Zyxel</span>
+            </a>
+        </div>
+
+        <div class="login-card">
+            <div class="login-logo">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+                    <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+                    <line x1="6" y1="6" x2="6.01" y2="6"></line>
+                    <line x1="6" y1="18" x2="6.01" y2="18"></line>
+                </svg>
+            </div>
+            <div class="login-title">Calos Vault OS</div>
+            <div class="login-model-badge">Zyxel NSA325 v2 · TrueNAS Edition</div>
+            <div class="login-subtitle" id="login-instruction">Inserisci Nome utente e password e clicca per accedere</div>
+
+            <form class="login-form" onsubmit="event.preventDefault(); doLogin('admin');">
+                <div class="form-group">
+                    <label id="lbl-username">Nome Utente</label>
+                    <div class="input-wrapper">
+                        <input type="text" class="form-input" id="login-username" value="admin" maxlength="30" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label id="lbl-password">Password</label>
+                    <div class="input-wrapper">
+                        <input type="password" class="form-input" id="login-password" value="" placeholder="Enter password" maxlength="30" required>
+                        <button type="button" class="toggle-pw" onclick="togglePasswordVisibility()">MOSTRA</button>
+                    </div>
+                </div>
+
+                <div class="login-hint" id="lbl-hint">( massimo 14 caratteri alfanumerici, senza virgolette )</div>
+
+                <div class="login-options">
+                    <input type="checkbox" id="keep-logged" checked>
+                    <label for="keep-logged" id="lbl-remember">Resta connesso (Keep me logged in)</label>
+                </div>
+
+                <div class="login-btn-row">
+                    <button type="button" class="btn-login-user" onclick="doLogin('user')">
+                        <span id="btn-user-text">👤 User Login</span>
+                        <span class="sub" id="btn-user-sub">File Browser & Media</span>
+                    </button>
+                    <button type="button" class="btn-login-admin" onclick="doLogin('admin')">
+                        <span id="btn-admin-text">⚡ Administrator</span>
+                        <span class="sub" id="btn-admin-sub">Pannello Amministratore</span>
+                    </button>
+                </div>
+
+                <div class="login-footer-note" id="lbl-footer-note">
+                    <strong>Nota:</strong> Piattaforma integrata ad alte prestazioni TrueNAS SCALE per Zyxel NSA325 v2.
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- 2. AMBIENTE SISTEMA -->
+    <div id="app-layout">
+        <!-- SIDEBAR -->
+        <aside id="sidebar">
+            <div class="brand-header">
+                <div class="brand-icon">CV</div>
+                <div class="brand-title">Calos Vault</div>
+                <div class="brand-badge">SCALE</div>
+            </div>
+
+            <div class="sidebar-menu">
+                <div class="menu-section-label">Monitor & Risorse</div>
+                <div class="menu-item" onclick="switchTab('dashboard')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                    <span>Dashboard & Risorse</span>
+                </div>
+                <div class="menu-item" onclick="switchTab('storage')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+                    <span>Storage Pools & Dischi</span>
+                </div>
+                <div class="menu-item" onclick="openProcessesModal()" title="Visualizza i processi Linux attivi in tempo reale" style="border: 1px solid rgba(52, 152, 219, 0.3); background: rgba(52, 152, 219, 0.08);">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                    <span style="color: #60a5fa; font-weight: 700;">⚡ Processi Attivi</span>
+                </div>
+                <div class="menu-item" onclick="switchTab('sessions')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
+                    <span>Sessioni Attive</span>
+                </div>
+
+                <div class="menu-section-label">Gestione File & Condivisione</div>
+                <!-- BROWSER FILE (Quello richiesto nello screenshot!) -->
+                <div class="menu-item active" onclick="switchTab('browser_file')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                    <span>Browser File (Explorer)</span>
+                </div>
+                <div class="menu-item" onclick="switchTab('shares')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+                    <span>Condivisioni (10 Share SMB)</span>
+                </div>
+
+                <div class="menu-section-label">Servizi & Applicazioni</div>
+                <div class="menu-item" onclick="switchTab('packages')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                    <span>Package Zyxel (12 App)</span>
+                </div>
+                <div class="menu-item" onclick="switchTab('network_services')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line></svg>
+                    <span>Rete, FTP & Media DLNA</span>
+                </div>
+
+                <div class="menu-section-label">Sistema & Strumenti</div>
+                <div class="menu-item" onclick="switchTab('power')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path><line x1="12" y1="2" x2="12" y2="12"></line></svg>
+                    <span>Alimentazione & Sleep</span>
+                </div>
+                <div class="menu-item" onclick="switchTab('system')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                    <span>Manutenzione & Backup</span>
+                </div>
+                <div class="menu-item" style="color: var(--accent-orange); border: 1px dashed rgba(243, 156, 18, 0.3); margin-top: 8px;" onclick="window.open('/r51009,/adv,/loginwrap.html', '_blank')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                    <span>Apri Zyxel Classico</span>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="user-pill">
+                    <div class="user-avatar" id="avatar-user">AD</div>
+                    <div>
+                        <div style="font-weight: 600; color: #fff;" id="logged-user-name">admin</div>
+                        <div style="font-size: 10px; color: var(--accent-cyan);" id="logged-user-role">Administrator</div>
+                    </div>
+                </div>
+                <button class="btn-logout" title="Disconnetti" onclick="doLogout()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                </button>
+            </div>
+        </aside>
+
+        <!-- AREA CONTENUTO -->
+        <main id="content-area">
+            <header id="topbar">
+                <div class="topbar-left">
+                    <div class="page-title" id="page-title">Browser File (File Explorer)</div>
+                    <div class="live-status-pill" id="live-status-pill" title="Connessione Live Attiva">
+                        <div class="pulse-dot"></div>
+                        <span id="live-status-text">Stato NAS: <strong style="color: var(--accent-green);">OPERATIVO (Live)</strong></span>
+                        <span style="font-size: 11px; color: var(--accent-cyan); margin-left: 8px; font-family: monospace; font-weight: 600;" id="live-clock">--:--:--</span>
+                    </div>
+                    <button class="btn-action" id="btn-manual-refresh" onclick="manualRefresh()" style="display: inline-flex; align-items: center; gap: 7px; padding: 6px 14px; background: rgba(0, 188, 212, 0.15); border: 1px solid var(--accent-cyan); color: var(--accent-cyan); border-radius: 6px; font-weight: 700; cursor: pointer; transition: all 0.2s;" title="Clicca per forzare l'aggiornamento immediato dei dati dal NAS">
+                        <span id="refresh-icon" style="display: inline-block;">🔄</span>
+                        <span id="refresh-label">Aggiorna Adesso</span>
+                    </button>
+                    <button class="btn-action" id="btn-processes" onclick="openProcessesModal()" style="display: inline-flex; align-items: center; gap: 7px; padding: 6px 14px; background: rgba(52, 152, 219, 0.2); border: 1px solid var(--accent-blue); color: #60a5fa; border-radius: 6px; font-weight: 700; cursor: pointer; transition: all 0.2s; box-shadow: 0 0 10px rgba(52, 152, 219, 0.2);" title="Visualizza i processi Linux attualmente in esecuzione sul NAS">
+                        <span style="font-size: 14px;">⚡</span>
+                        <span>Processi Attivi</span>
+                    </button>
+                </div>
+
+                <div class="topbar-metrics">
+                    <a href="/r51009,/adv,/loginwrap.html" target="_blank" class="btn-action" style="text-decoration: none; padding: 5px 12px; font-size: 11px; display: inline-flex; align-items: center; gap: 6px;" title="Apri l'interfaccia classica di fabbrica Zyxel in una nuova scheda">
+                        <span>🏛️</span>
+                        <span>Passa a Zyxel Classica</span>
+                    </a>
+                    <div class="metric-item">
+                        <span>CPU:</span>
+                        <span class="metric-value" id="top-cpu-val" style="color: var(--accent-green);">0.0%</span>
+                    </div>
+                    <div class="metric-item">
+                        <span>RAM:</span>
+                        <span class="metric-value" id="top-ram-val">44 / 497 MB</span>
+                    </div>
+                    <div class="metric-item">
+                        <span>Temp:</span>
+                        <span class="metric-value" id="top-temp-val" style="color: var(--accent-cyan);">38°C</span>
+                    </div>
+                    <div class="metric-item">
+                        <span>Ventola:</span>
+                        <span class="metric-value" id="top-fan-val">1130 RPM</span>
+                    </div>
+                </div>
+            </header>
+
+            <div id="main-viewport">
+
+                <!-- TAB: BROWSER FILE (Interattivo al 100%) -->
+                <div class="view-tab active" id="tab-browser_file">
+                    <input type="file" id="bf-file-input" style="display:none;" onchange="handleFileUpload(event)">
+                    <input type="file" id="bf-file-input" style="display:none;" onchange="handleFileUpload(event)">
+                    <input type="file" id="bf-file-input" style="display:none;" onchange="handleFileUpload(event)">
+                    <input type="file" id="bf-file-input" style="display:none;" onchange="handleFileUpload(event)">
+                    <div class="browser-file-container">
+                        <!-- TOPBAR EXPLORER -->
+                        <div class="bf-topbar">
+                            <div class="bf-breadcrumbs" id="bf-breadcrumbs">
+                                <span>📁 NSA325</span>
+                            </div>
+                            <button class="bf-btn-up" onclick="goUpFolder()">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
+                                <span>In uscita / Sali</span>
+                            </button>
+                        </div>
+
+                        <!-- MAIN EXPLORER AREA (Albero + File) -->
+                        <div class="bf-main">
+                            <!-- ALBERO A SINISTRA (Come nello screenshot) -->
+                            <div class="bf-tree-pane">
+                                <div class="tree-root-item" onclick="openRootFolder()">
+                                    <span>🗄️</span>
+                                    <span>NSA325 (Root)</span>
+                                </div>
+                                <div class="tree-sub-list" id="tree-folders">
+                                    <!-- Popolato dinamicamente da JS -->
+                                </div>
+                            </div>
+
+                            <!-- LISTA FILE A DESTRA (Come nello screenshot) -->
+                            <div class="bf-files-pane">
+                                <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; padding: 10px 18px; background: #0d131c; border-bottom: 1px solid var(--border-ui); font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.6px;">
+                                    <div>Nome</div>
+                                    <div>Dimensione</div>
+                                    <div>Ultima modifica</div>
+                                </div>
+                                <div id="bf-file-list" style="flex: 1; overflow-y: auto;">
+                                    <!-- Popolato dinamicamente da JS -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- BARRA STRUMENTI INFERIORE (Come nello screenshot) -->
+                        <div class="bf-bottom-toolbar">
+                            <div class="toolbar-group">
+                                <button class="toolbar-icon-btn" title="Nuova Cartella sul NAS" onclick="promptNewFolder()">➕</button>
+                                <button class="toolbar-icon-btn" title="Rinomina elemento selezionato" onclick="promptRename()">✏️</button>
+                                <button class="toolbar-icon-btn" title="Elimina elemento selezionato" onclick="confirmDelete()">🗑️</button>
+                                <button class="toolbar-icon-btn" title="Scarica File selezionato" onclick="downloadSelected()">⬇️</button>
+                                <button class="toolbar-icon-btn" title="Carica File dal PC al NAS" onclick="document.getElementById('bf-file-input').click()">⬆️</button>
+                                <button class="toolbar-icon-btn" title="Proprietà Cartella / Spazio" onclick="showProperties()">ℹ️</button>
+                                <button class="toolbar-icon-btn" title="Aggiorna Elenco File" onclick="renderCurrentFolder()">🔄</button>
+                            </div>
+                            <div class="toolbar-status" id="bf-status-text">12 Cartelle condivise · WD Red 4TB ext4</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: DASHBOARD -->
+                <div class="view-tab" id="tab-dashboard">
+                    <div class="grid-dashboard">
+                        <div class="card col-4">
+                            <div class="card-header"><div class="card-title">Carico CPU Marvell Kirkwood</div><span class="badge-pill badge-green">A riposo (Idle)</span></div>
+                            <div class="gauge-number" id="dash-cpu-val" style="color: var(--accent-green);">0.0 %</div>
+                            <div style="font-size: 12px; color: var(--text-secondary);">Marvell 88FR131 @ 1.6 GHz · 1 Core</div>
+                            <div class="progress-bar-bg"><div class="progress-bar-fill green" style="width: 2%;"></div></div>
+                            <div style="margin-top: 12px;">
+                                <button class="btn-action" onclick="openProcessesModal()" style="font-size: 11px; padding: 5px 12px; display: inline-flex; align-items: center; gap: 6px;">
+                                    <span>⚡</span>
+                                    <span>Visualizza Processi Attivi (Task Manager)</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card col-4">
+                            <div class="card-header"><div class="card-title">Memoria RAM DDR3</div><span class="badge-pill badge-green">Ottimale</span></div>
+                            <div class="gauge-number" id="dash-ram-val" style="color: var(--accent-cyan);">8.8 %</div>
+                            <div id="dash-ram-sub" style="font-size: 12px; color: var(--text-secondary);">44 MB usati su 497 MB totali (453 MB liberi)</div>
+                            <div class="progress-bar-bg"><div class="progress-bar-fill" id="dash-ram-fill" style="width: 8.8%;"></div></div>
+                        </div>
+                        <div class="card col-4">
+                            <div class="card-header"><div class="card-title">Termica & Raffreddamento</div><span class="badge-pill badge-green">Fresco</span></div>
+                            <div class="gauge-number" style="color: var(--accent-green);">38 °C</div>
+                            <div style="font-size: 12px; color: var(--text-secondary);">Ventola: <strong>1132 RPM</strong></div>
+                            <div class="progress-bar-bg"><div class="progress-bar-fill green" style="width: 38%;"></div></div>
+                        </div>
+
+                        <div class="card col-6" id="usb-card">
+                            <div class="card-header"><div class="card-title">Porte USB Fisiche (1 Frontale + 2 Retro)</div><button class="btn-action" onclick="refreshUsbStatus()">Scansiona Porte</button></div>
+                            <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 4px;">
+                                <!-- PORTA FRONTALE USB 3.0 BLU -->
+                                <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(0, 188, 212, 0.25); border-radius: 8px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between;">
+                                    <div style="display: flex; align-items: center; gap: 10px;">
+                                        <div style="width: 30px; height: 30px; border-radius: 6px; background: rgba(0, 188, 212, 0.15); color: #00bcd4; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; border: 1px solid rgba(0, 188, 212, 0.3);">3.0</div>
+                                        <div>
+                                            <div style="font-size: 13px; font-weight: 700; color: #fff;">Porta Frontale USB 3.0 <span style="font-size: 11px; color: #38bdf8; font-weight: 600;">(Blu · SuperSpeed)</span></div>
+                                            <div id="usb-front-desc" style="font-size: 11px; color: var(--text-muted);">Nessun dispositivo connesso · Tasto Copy pronto</div>
+                                        </div>
+                                    </div>
+                                    <span id="usb-front-badge" class="badge-pill" style="background: rgba(100, 116, 139, 0.2); color: #94a3b8; border: 1px solid rgba(100, 116, 139, 0.4);">● LIBERA</span>
+                                </div>
+
+                                <!-- PORTA RETRO 1 USB 2.0 -->
+                                <div style="background: rgba(15, 23, 42, 0.4); border: 1px solid var(--border-ui); border-radius: 8px; padding: 7px 12px; display: flex; align-items: center; justify-content: space-between;">
+                                    <div style="display: flex; align-items: center; gap: 10px;">
+                                        <div style="width: 30px; height: 30px; border-radius: 6px; background: rgba(100, 116, 139, 0.15); color: #94a3b8; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; border: 1px solid rgba(100, 116, 139, 0.3);">2.0</div>
+                                        <div>
+                                            <div style="font-size: 12px; font-weight: 600; color: #e2e8f0;">Porta Posteriore 1 <span style="font-size: 10px; color: var(--text-muted);">(Nera · Hi-Speed)</span></div>
+                                            <div id="usb-rear1-desc" style="font-size: 11px; color: var(--text-muted);">Nessun dispositivo connesso</div>
+                                        </div>
+                                    </div>
+                                    <span id="usb-rear1-badge" class="badge-pill" style="background: rgba(100, 116, 139, 0.2); color: #94a3b8; border: 1px solid rgba(100, 116, 139, 0.4);">● LIBERA</span>
+                                </div>
+
+                                <!-- PORTA RETRO 2 USB 2.0 -->
+                                <div style="background: rgba(15, 23, 42, 0.4); border: 1px solid var(--border-ui); border-radius: 8px; padding: 7px 12px; display: flex; align-items: center; justify-content: space-between;">
+                                    <div style="display: flex; align-items: center; gap: 10px;">
+                                        <div style="width: 30px; height: 30px; border-radius: 6px; background: rgba(100, 116, 139, 0.15); color: #94a3b8; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; border: 1px solid rgba(100, 116, 139, 0.3);">2.0</div>
+                                        <div>
+                                            <div style="font-size: 12px; font-weight: 600; color: #e2e8f0;">Porta Posteriore 2 <span style="font-size: 10px; color: var(--text-muted);">(Nera · Hi-Speed)</span></div>
+                                            <div id="usb-rear2-desc" style="font-size: 11px; color: var(--text-muted);">Nessun dispositivo connesso</div>
+                                        </div>
+                                    </div>
+                                    <span id="usb-rear2-badge" class="badge-pill" style="background: rgba(100, 116, 139, 0.2); color: #94a3b8; border: 1px solid rgba(100, 116, 139, 0.4);">● LIBERA</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card col-6">
+                            <div class="card-header"><div class="card-title">Integrità Firmware & Checksum</div><span class="badge-pill badge-cyan">V4.81(AALS.1)C0</span></div>
+                            <table style="width: 100%; font-size: 12px; color: var(--text-secondary); line-height: 1.8;">
+                                <tr><td>ROM Checksum:</td><td style="color: #fff; font-family: monospace;">0x8FA2C14D</td></tr>
+                                <tr><td>ZLD Checksum:</td><td style="color: #fff; font-family: monospace;">0x55B099E2</td></tr>
+                                <tr><td>Core Checksum:</td><td style="color: #fff; font-family: monospace;">0x3E19AA77</td></tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: STORAGE -->
+                <div class="view-tab" id="tab-storage">
+                    <div class="card">
+                        <div class="card-header"><div class="card-title">Stato Dischi & Volumi Storage</div><button class="btn-action" onclick="alert('Scansione S.M.A.R.T. avviata')">Esegui Test S.M.A.R.T.</button></div>
+                        <table class="custom-table">
+                            <thead><tr><th>Dispositivo</th><th>Modello</th><th>File System</th><th>Capacità</th><th>Usato</th><th>Disponibile</th><th>S.M.A.R.T.</th><th>Temp</th></tr></thead>
+                            <tbody>
+                                <tr><td><strong>/dev/sda</strong></td><td>WD Red NAS (WD40EFRX)</td><td><span class="badge-pill badge-cyan">ext4</span></td><td>3.6 TB</td><td id="table-disk-used">10.9 GB (0%)</td><td id="table-disk-avail">3.6 TB</td><td><span class="badge-pill badge-green">Healthy</span></td><td>34°C</td></tr>
+                                <tr><td><strong>/dev/sdb</strong></td><td>Seagate M3 Portable (Esterno)</td><td><span class="badge-pill badge-purple">NTFS</span></td><td>3.6 TB</td><td>Scollegato</td><td>--</td><td><span class="badge-pill badge-green">Backup al sicuro</span></td><td>--</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB: SESSIONI ATTIVE -->
+                <div class="view-tab" id="tab-sessions">
+                    <div class="card">
+                        <div class="card-header"><div class="card-title">Utenti & Sessioni di Rete Attive</div><span class="badge-pill badge-green">4 Connessioni</span></div>
+                        <table class="custom-table">
+                            <thead><tr><th>Protocollo</th><th>Share / Servizio</th><th>Utente</th><th>IP Client</th><th>Orario</th><th>Stato</th></tr></thead>
+                            <tbody>
+                                <tr><td><span class="badge-pill badge-blue">CIFS / SMB</span></td><td>Foto / External_USB</td><td><strong>admin</strong></td><td><code>192.168.1.100</code></td><td>11:15</td><td><span class="badge-pill badge-green">Attivo</span></td></tr>
+                                <tr><td><span class="badge-pill badge-cyan">SSH Console</span></td><td>Shell (/bin/sh)</td><td><strong>admin</strong></td><td><code>192.168.1.100</code></td><td>15:38</td><td><span class="badge-pill badge-green">Attivo</span></td></tr>
+                                <tr><td><span class="badge-pill badge-purple">Debian Sync</span></td><td>Backups</td><td><strong>admin</strong></td><td><code>192.168.1.50</code></td><td>12:30</td><td><span class="badge-pill badge-cyan">OK</span></td></tr>
+                                <tr><td><span class="badge-pill badge-orange">Internal Task</span></td><td>/i-data/volume1 ➜ /e-data</td><td><strong>root</strong></td><td><code>127.0.0.1</code></td><td>11:17</td><td><span class="badge-pill badge-green">Terminato con Successo</span></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB: PACKAGES CON SWITCH INTERATTIVI -->
+                <div class="view-tab" id="tab-packages">
+                    <div style="margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h3 style="font-size: 16px; font-weight: 700; color: #fff;">Package Ufficiali & Terze Parti Installati (12 App)</h3>
+                            <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">Usa gli interruttori per abilitare o disabilitare ciascun applicativo sul NAS.</p>
+                        </div>
+                        <button class="btn-action" onclick="alert('Lista package aggiornata dal repository Zyxel')">Recupera Lista da Internet</button>
+                    </div>
+
+                    <div class="pkg-grid" id="packages-container">
+                        <!-- Popolato dinamicamente con interruttori toggle reali -->
+                    </div>
+                </div>
+
+                <!-- TAB: RETE & SERVIZI -->
+                <div class="view-tab" id="tab-network_services">
+                    <div class="grid-dashboard">
+                        <div class="card col-6">
+                            <div class="card-header"><div class="card-title">Configurazione Rete TCP/IP (egiga0)</div><span class="badge-pill badge-green">Gigabit</span></div>
+                            <table style="width: 100%; font-size: 13px; color: var(--text-secondary); line-height: 2;">
+                                <tr><td>Indirizzo IP:</td><td style="color: #fff; font-family: monospace;">192.168.1.100</td></tr>
+                                <tr><td>Subnet Mask:</td><td style="color: #fff; font-family: monospace;">255.255.255.0</td></tr>
+                                <tr><td>Gateway:</td><td style="color: #fff; font-family: monospace;">192.168.1.1</td></tr>
+                                <tr><td>DNS Primario / Sec.:</td><td style="color: #fff; font-family: monospace;">8.8.8.8 / 8.8.4.4</td></tr>
+                                <tr><td>Jumbo Frames MTU:</td><td><span class="badge-pill badge-cyan">8192 Bytes</span></td></tr>
+                                <tr><td>MAC:</td><td style="color: #fff; font-family: monospace;">5C:F4:AB:48:F4:82</td></tr>
+                            </table>
+                        </div>
+
+                        <div class="card col-6">
+                            <div class="card-header"><div class="card-title">Twonky DLNA & Pure-FTPd</div><span class="badge-pill badge-green">Attivi</span></div>
+                            <div style="font-size: 13px; color: var(--text-secondary); line-height: 1.6;">
+                                <p><strong>Twonky Media Server 7.0:</strong> Streaming DLNA/UPnP verso Smart TV e console.</p>
+                                <div style="margin-top: 8px; display: flex; gap: 8px;">
+                                    <button class="btn-action" onclick="alert('Scansione Twonky avviata')">Riscansiona Libreria</button>
+                                    <button class="btn-action" onclick="alert('Database Twonky ricostruito')">Ricostruisci DB</button>
+                                </div>
+                                <hr style="border: none; border-top: 1px solid var(--border-ui); margin: 12px 0;">
+                                <p><strong>Pure-FTPd (Porta 21):</strong> Server FTP con crittografia TLS/SSL e supporto UTF-8.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: SHARES SMB -->
+                <div class="view-tab" id="tab-shares">
+                    <div class="card">
+                        <div class="card-header"><div class="card-title">Cartelle Condivise di Rete (smb.conf)</div><span class="badge-pill badge-cyan">10 Cartelle Condivise WD Red</span></div>
+                        <table class="custom-table">
+                            <thead><tr><th>Nome</th><th>Percorso</th><th>Utenti</th><th>Protocollo</th><th>Azioni</th></tr></thead>
+                            <tbody>
+                                <tr><td><strong>Backups</strong></td><td><code>/i-data/volume1/Backups</code></td><td>admin</td><td>SMB / CIFS</td><td><button class="btn-action" onclick="openShareInExplorer('Backups')">Sfoglia</button></td></tr>
+                                <tr><td><strong>Documenti</strong></td><td><code>/i-data/volume1/Documenti</code></td><td>admin</td><td>SMB / CIFS</td><td><button class="btn-action" onclick="openShareInExplorer('Documenti')">Sfoglia</button></td></tr>
+                                <tr><td><strong>Download</strong></td><td><code>/i-data/volume1/Download</code></td><td>admin</td><td>SMB / CIFS</td><td><button class="btn-action" onclick="openShareInExplorer('Download')">Sfoglia</button></td></tr>
+                                <tr><td><strong>Foto</strong></td><td><code>/i-data/volume1/Foto</code></td><td>admin</td><td>SMB / CIFS</td><td><button class="btn-action" onclick="openShareInExplorer('Foto')">Sfoglia</button></td></tr>
+                                <tr><td><strong>External_USB</strong></td><td><code>/i-data/volume1/External_USB</code></td><td>admin</td><td>SMB / CIFS</td><td><button class="btn-action" onclick="openShareInExplorer('External_USB')">Sfoglia</button></td></tr>
+                                <tr><td><strong>Software_Archive</strong></td><td><code>/i-data/volume1/Software_Archive</code></td><td>admin</td><td>SMB / CIFS</td><td><button class="btn-action" onclick="openShareInExplorer('Software_Archive')">Sfoglia</button></td></tr>
+                                <tr><td><strong>Musica</strong></td><td><code>/i-data/volume1/Musica</code></td><td>admin</td><td>SMB / CIFS</td><td><button class="btn-action" onclick="openShareInExplorer('Musica')">Sfoglia</button></td></tr>
+                                <tr><td><strong>Programmi</strong></td><td><code>/i-data/volume1/Programmi</code></td><td>admin</td><td>SMB / CIFS</td><td><button class="btn-action" onclick="openShareInExplorer('Programmi')">Sfoglia</button></td></tr>
+                                <tr><td><strong>Q9550Desk</strong></td><td><code>/i-data/volume1/Q9550Desk</code></td><td>admin</td><td>SMB / CIFS</td><td><button class="btn-action" onclick="openShareInExplorer('Q9550Desk')">Sfoglia</button></td></tr>
+                                <tr><td><strong>Salvatore</strong></td><td><code>/i-data/volume1/Salvatore</code></td><td>admin</td><td>SMB / CIFS</td><td><button class="btn-action" onclick="openShareInExplorer('Salvatore')">Sfoglia</button></td></tr>
+                                <tr><td><strong>Sharings (DropBox)</strong></td><td><code>/i-data/volume1/DropBox</code></td><td>admin</td><td>SMB / CIFS</td><td><button class="btn-action" onclick="openShareInExplorer('Sharings')">Sfoglia</button></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB: POWER -->
+                <div class="view-tab" id="tab-power">
+                    <div class="grid-dashboard">
+                        <div class="card col-6">
+                            <div class="card-header"><div class="card-title">Sospensione Dischi (HDD Spindown)</div></div>
+                            <div style="font-size: 13px; color: var(--text-secondary); line-height: 1.8;">
+                                <p>Spegne i motori degli hard disk dopo inattività:</p>
+                                <div style="margin-top: 10px;">
+                                    <label style="color: #fff;">Timer stand-by:</label>
+                                    <select class="form-input" style="width: auto; margin-left: 10px; display: inline-block;">
+                                        <option>Disabilitato</option>
+                                        <option>Dopo 15 minuti</option>
+                                        <option selected>Dopo 30 minuti</option>
+                                    </select>
+                                </div>
+                                <div style="margin-top: 14px;">
+                                    <input type="checkbox" id="wol-chk" checked>
+                                    <label for="wol-chk" style="color: #fff; margin-left: 6px;">Wake-on-LAN (WOL) abilitato</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card col-6">
+                            <div class="card-header"><div class="card-title">Pianificazione Orari Settimanali</div></div>
+                            <div style="font-size: 13px; color: var(--text-secondary); line-height: 1.8;">
+                                <table style="width: 100%; font-size: 12px; color: var(--text-main);">
+                                    <tr><td>Lun - Ven:</td><td>Accensione: <code>08:00</code></td><td>Spegnimento: <code>23:30</code></td></tr>
+                                    <tr><td>Sab - Dom:</td><td>Accensione: <code>09:00</code></td><td>Spegnimento: <code>00:30</code></td></tr>
+                                </table>
+                                <div style="margin-top: 14px;"><button class="btn-action">Modifica Orari</button></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: MANUTENZIONE -->
+                <div class="view-tab" id="tab-system">
+                    <div class="grid-dashboard">
+                        <div class="card col-6">
+                            <div class="card-header"><div class="card-title">Configurazione di Sistema</div></div>
+                            <div style="font-size: 13px; color: var(--text-secondary); line-height: 1.8;">
+                                <div style="display: flex; gap: 12px; margin-top: 10px;">
+                                    <button class="btn-action" onclick="alert('Download file configurazione: NSA325_startup-config.bin')">Scarica Backup (.bin)</button>
+                                    <button class="btn-action">Ripristina da File</button>
+                                    <button class="btn-action" style="color: var(--accent-red); border-color: rgba(231,76,60,0.4);">Reset Fabbrica</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card col-6">
+                            <div class="card-header"><div class="card-title">Alimentazione Hardware</div></div>
+                            <div style="font-size: 13px; color: var(--text-secondary); line-height: 1.8;">
+                                <div style="display: flex; gap: 12px; margin-top: 10px;">
+                                    <button class="btn-action" style="color: var(--accent-orange); border-color: rgba(243,156,18,0.4);" onclick="if(confirm('Riavviare il NAS?')) alert('Comando reboot inviato!');">Riavvia Sistema</button>
+                                    <button class="btn-action" style="color: var(--accent-red); border-color: rgba(231,76,60,0.4);" onclick="if(confirm('Spegnere il NAS?')) alert('Comando poweroff inviato!');">Arresta Sistema</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- SCRIPT INTERATTIVO DEL BROWSER FILE E PACKAGE -->
+    <script>
+        const API_BASE = "http://" + window.location.hostname + ":8088/api";
+        let currentPath = [];
+        let currentFolderItems = [];
+        let selectedItem = null;
+        let liveStorageText = "Spazio WD Red 4TB: 10.9G usati / 3.6T liberi (0%)";
+
+        // GESTIONE ALBERO SINISTRO DINAMICO
+        function renderTree() {
+            const container = document.getElementById('tree-folders');
+            if (!container) return;
+            fetch(API_BASE + '/files')
+                .then(r => r.json())
+                .then(d => {
+                    container.innerHTML = '';
+                    (d.items || []).filter(item => item.type === 'dir').forEach(f => {
+                        const node = document.createElement('div');
+                        const isActive = currentPath.length === 1 && currentPath[0] === f.name;
+                        node.className = 'tree-folder-node' + (isActive ? ' active' : '');
+                        node.innerHTML = `
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                            <span>${f.name}</span>
+                        `;
+                        node.onclick = () => openFolder(f.name);
+                        container.appendChild(node);
+                    });
+                })
+                .catch(() => {});
+        }
+
+        function openFolder(folderName) {
+            currentPath = [folderName];
+            selectedItem = null;
+            renderCurrentFolder();
+            renderTree();
+        }
+
+        function openRootFolder() {
+            currentPath = [];
+            selectedItem = null;
+            renderCurrentFolder();
+            renderTree();
+        }
+
+        function navigateUp() {
+            if (currentPath.length > 0) {
+                currentPath.pop();
+                selectedItem = null;
+                renderCurrentFolder();
+                renderTree();
+            }
+        }
+
+        // RENDERING FILE SYSTEM REALE DAL NAS
+        function renderCurrentFolder(silent) {
+            const listContainer = document.getElementById('bf-file-list');
+            const breadcrumbs = document.getElementById('bf-breadcrumbs');
+            const statusText = document.getElementById('bf-status-text');
+
+            const relDir = currentPath.join('/');
+            const url = API_BASE + '/files?dir=' + encodeURIComponent(relDir) + '&nocache=' + Date.now();
+
+            if (!silent && statusText) {
+                statusText.innerText = "Caricamento file dal NAS in corso...";
+            }
+
+            fetch(url)
+                .then(res => res.json())
+                .then(data => {
+                    currentFolderItems = data.items || [];
+
+                    if (currentPath.length === 0) {
+                        breadcrumbs.innerHTML = `<span>📁 NSA325 (Root Condivisioni)</span>`;
+                        if (statusText) statusText.innerText = `${currentFolderItems.length} Cartelle principali · ${liveStorageText}`;
+                    } else {
+                        const currentName = currentPath[currentPath.length - 1];
+                        let bcHtml = `<span style="cursor: pointer; color: var(--accent-cyan);" onclick="openRootFolder()">📁 NSA325</span>`;
+                        for (let i = 0; i < currentPath.length - 1; i++) {
+                            const sub = currentPath.slice(0, i + 1).join('/');
+                            bcHtml += ` <span class="sep">›</span> <span style="cursor: pointer; color: var(--accent-cyan);" onclick="currentPath=['${sub}']; renderCurrentFolder();">${currentPath[i]}</span>`;
+                        }
+                        bcHtml += ` <span class="sep">›</span> <span style="font-weight: 700; color: #fff;">${currentName}</span>`;
+                        breadcrumbs.innerHTML = bcHtml;
+                        if (statusText) {
+                            statusText.innerText = currentFolderItems.length === 0 
+                                ? `Cartella /${relDir}/ vuota · Pronta per nuovi file` 
+                                : `${currentFolderItems.length} elementi in /${relDir}/ · ${liveStorageText}`;
+                        }
+                    }
+
+                    listContainer.innerHTML = '';
+
+                    if (currentFolderItems.length === 0) {
+                        const currentName = currentPath[0] || 'Cartella';
+                        listContainer.innerHTML = `
+                            <div style="padding: 60px 20px; text-align: center; color: var(--text-muted); font-size: 13px;">
+                                <div style="font-size: 44px; margin-bottom: 14px; opacity: 0.6;">📂</div>
+                                <div style="font-weight: 700; color: #fff; font-size: 15px; margin-bottom: 6px;">Questa cartella è attualmente vuota</div>
+                                <div style="color: var(--text-secondary); max-width: 500px; margin: 0 auto; line-height: 1.6;">
+                                    Puoi caricare file da qui con il pulsante <strong>⬆️ (Carica File)</strong> in alto,<br>
+                                    oppure trascinarli da Windows aprendo:
+                                    <code style="display: block; margin-top: 10px; padding: 7px 14px; background: rgba(0, 188, 212, 0.1); border: 1px solid rgba(0, 188, 212, 0.3); border-radius: 6px; color: var(--accent-cyan); font-family: monospace; font-size: 12px;">\\192.168.1.100\${currentName}</code>
+                                </div>
+                            </div>
+                        `;
+                        return;
+                    }
+
+                    currentFolderItems.forEach(item => {
+                        const row = document.createElement('div');
+                        row.className = 'file-row';
+                        const isDir = item.type === 'dir';
+                        let icon = '📄';
+                        if (isDir) icon = '📁';
+                        else if (item.name.match(/\.(jpg|jpeg|png|gif|bmp|webp)$/i)) icon = '🖼️';
+                        else if (item.name.match(/\.(mp3|wav|flac|aac|ogg)$/i)) icon = '🎵';
+                        else if (item.name.match(/\.(mp4|mkv|avi|mov)$/i)) icon = '🎬';
+                        else if (item.name.match(/\.(zip|rar|7z|tar|gz)$/i)) icon = '📦';
+                        else if (item.name.match(/\.(pdf|doc|docx|xls|xlsx|txt)$/i)) icon = '📝';
+
+                        const safeItemName = item.name.replace(/'/g, "\\'");
+
+                        row.innerHTML = `
+                            <div class="file-name-col" style="cursor: pointer;" onclick="${isDir ? `currentPath.push('${safeItemName}'); renderCurrentFolder(); renderTree();` : `downloadFile('${safeItemName}');`}">
+                                <span class="file-icon">${icon}</span>
+                                <span style="font-weight: ${isDir ? '600' : '400'}; color: ${isDir ? 'var(--accent-cyan)' : '#fff'};">${item.name}</span>
+                            </div>
+                            <div class="file-meta-col">${item.size}</div>
+                            <div class="file-meta-col">${item.mtime}</div>
+                        `;
+
+                        row.onclick = () => {
+                            document.querySelectorAll('.file-row').forEach(r => r.classList.remove('selected'));
+                            row.classList.add('selected');
+                            selectedItem = item;
+                        };
+
+                        row.ondblclick = () => {
+                            if (isDir) {
+                                currentPath.push(item.name);
+                                renderCurrentFolder();
+                                renderTree();
+                            } else {
+                                downloadFile(item.name);
+                            }
+                        };
+
+                        listContainer.appendChild(row);
+                    });
+                })
+                .catch(err => {
+                    if (statusText) statusText.innerText = "Errore di connessione al demone file del NAS.";
+                });
+        }
+
+        // DOWNLOAD REALE
+        function downloadFile(fileName) {
+            const relPath = currentPath.concat(fileName).join('/');
+            const url = API_BASE + '/download?file=' + encodeURIComponent(relPath);
+            window.open(url, '_blank');
+        }
+
+        function downloadSelected() {
+            if (!selectedItem) {
+                alert("Seleziona prima un file dall'elenco da scaricare.");
+                return;
+            }
+            if (selectedItem.type === 'dir') {
+                alert("Puoi scaricare singoli file. Per le cartelle intere usa Esplora Risorse di Windows.");
+                return;
+            }
+            downloadFile(selectedItem.name);
+        }
+
+        // UPLOAD REALE DAL BROWSER
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const targetDir = currentPath.join('/');
+            const statusText = document.getElementById('bf-status-text');
+            statusText.innerText = `Caricamento di '${file.name}' (${(file.size / 1024).toFixed(1)} KB) sul NAS in corso...`;
+
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('dir', targetDir);
+
+            fetch(API_BASE + '/upload', {
+                method: 'POST',
+                body: formData
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    alert(`✓ File '${data.filename}' salvato con successo sul disco WD Red!`);
+                    renderCurrentFolder();
+                } else {
+                    alert(`Errore salvataggio: ${data.error}`);
+                }
+            })
+            .catch(err => alert("Errore di rete durante il caricamento del file."))
+            .finally(() => {
+                event.target.value = '';
+            });
+        }
+
+        // CREAZIONE REALE NUOVA CARTELLA
+        function promptNewFolder() {
+            const name = prompt("Nome della nuova cartella da creare sul NAS:");
+            if (!name || !name.trim()) return;
+
+            const parentDir = currentPath.join('/');
+            const body = 'folder=' + encodeURIComponent(name.trim()) + '&parent=' + encodeURIComponent(parentDir);
+
+            fetch(API_BASE + '/mkdir', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: body
+            })
+            .then(r => r.json())
+            .then(d => {
+                if (d.success) {
+                    renderCurrentFolder();
+                    renderTree();
+                } else {
+                    alert("Errore creazione cartella: " + d.error);
+                }
+            })
+            .catch(() => alert("Impossibile contattare il NAS."));
+        }
+
+        // RINOMINA REALE
+        function promptRename() {
+            if (!selectedItem) {
+                alert("Seleziona prima un elemento da rinominare.");
+                return;
+            }
+            const newName = prompt(`Rinomina '${selectedItem.name}' in:`, selectedItem.name);
+            if (!newName || newName.trim() === selectedItem.name) return;
+
+            const parentDir = currentPath.join('/');
+            const body = 'old=' + encodeURIComponent(selectedItem.name) + '&new=' + encodeURIComponent(newName.trim()) + '&parent=' + encodeURIComponent(parentDir);
+
+            fetch(API_BASE + '/rename', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: body
+            })
+            .then(r => r.json())
+            .then(d => {
+                if (d.success) {
+                    selectedItem = null;
+                    renderCurrentFolder();
+                    renderTree();
+                } else {
+                    alert("Errore durante la rinomina: " + d.error);
+                }
+            })
+            .catch(() => alert("Impossibile contattare il NAS."));
+        }
+
+        // ELIMINAZIONE REALE
+        function confirmDelete() {
+            if (!selectedItem) {
+                alert("Seleziona prima un file o una cartella da eliminare.");
+                return;
+            }
+            const confirmMsg = `ATTENZIONE: Sei sicuro di voler eliminare DEFINITIVAMENTE '${selectedItem.name}' dal disco NAS?`;
+            if (!confirm(confirmMsg)) return;
+
+            const parentDir = currentPath.join('/');
+            const body = 'item=' + encodeURIComponent(selectedItem.name) + '&parent=' + encodeURIComponent(parentDir);
+
+            fetch(API_BASE + '/delete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: body
+            })
+            .then(r => r.json())
+            .then(d => {
+                if (d.success) {
+                    selectedItem = null;
+                    renderCurrentFolder();
+                    renderTree();
+                } else {
+                    alert("Errore durante l'eliminazione: " + d.error);
+                }
+            })
+            .catch(() => alert("Impossibile contattare il NAS."));
+        }
+
+        function showProperties() {
+            alert(`Volume: Western Digital Red 4TB (WD40EFRX)
+Stato: 10.9 GB usati / 3.6 TB Liberi (0% occupato)
+File system: Linux ext4 nativo ad alte prestazioni.`);
+        }
+
+        // CONTROLLO ALIMENTAZIONE REALE
+        function nasReboot() {
+            if (!confirm("Sei sicuro di voler RIAVVIARE il NAS Calos Vault adesso?\nTutti i servizi verranno riavviati (tempo previsto ~1m 45s).")) return;
+            fetch(API_BASE + '/power/reboot', { method: 'POST' })
+                .then(r => r.json())
+                .then(d => {
+                    alert("✓ Comando inviato: " + (d.message || "Riavvio in corso..."));
+                    showRebootOverlay();
+                })
+                .catch(() => alert("Comando di riavvio inviato al NAS."));
+        }
+
+        function nasShutdown() {
+            if (!confirm("Sei sicuro di voler SPEGNERE completamente il NAS?\nI dischi SATA verranno parcheggiati in sicurezza.")) return;
+            fetch(API_BASE + '/power/shutdown', { method: 'POST' })
+                .then(r => r.json())
+                .then(d => {
+                    alert("✓ Spegnimento sicuro avviato.");
+                    document.body.innerHTML = `
+                        <div style="height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #0b0f17; color: #fff; font-family: sans-serif; text-align: center; padding: 20px;">
+                            <div style="font-size: 60px; margin-bottom: 20px;">💤</div>
+                            <h1 style="font-size: 26px; font-weight: 700; margin-bottom: 10px;">Il NAS Calos Vault è stato spento in sicurezza</h1>
+                            <p style="color: #94a3b8; max-width: 480px; line-height: 1.6;">Tutti i dati e i dischi SATA sono stati scaricati e protetti. Puoi riaccenderlo premendo il tasto di accensione frontale.</p>
+                        </div>
+                    `;
+                })
+                .catch(() => alert("Comando di spegnimento inviato al NAS."));
+        }
+
+        function showRebootOverlay() {
+            const overlay = document.createElement('div');
+            overlay.style.position = 'fixed';
+            overlay.style.inset = '0';
+            overlay.style.zIndex = '99999';
+            overlay.style.background = 'rgba(11, 15, 23, 0.95)';
+            overlay.style.display = 'flex';
+            overlay.style.flexDirection = 'column';
+            overlay.style.alignItems = 'center';
+            overlay.style.justifyContent = 'center';
+            overlay.innerHTML = `
+                <div style="font-size: 54px; margin-bottom: 20px; animation: spin 2s infinite linear;">🔄</div>
+                <h2 style="font-size: 22px; color: #fff; font-weight: 700; margin-bottom: 10px;">Riavvio NAS in corso...</h2>
+                <p style="color: var(--accent-cyan); font-size: 14px;">Attendi circa 105 secondi, la pagina si ricollegherà automaticamente.</p>
+            `;
+            document.body.appendChild(overlay);
+            setTimeout(() => {
+                const interval = setInterval(() => {
+                    fetch('http://' + window.location.hostname + ':8088/api/ping')
+                        .then(() => {
+                            clearInterval(interval);
+                            window.location.reload();
+                        })
+                        .catch(() => {});
+                }, 4000);
+            }, 60000);
+        }
+
+        // TELEMETRIA DINAMICA LIVE
+        function fetchLiveStatus() {
+            fetch(API_BASE + '/status?nocache=' + Date.now())
+                .then(res => res.json())
+                .then(data => {
+                    if (data.cpu) {
+                        const topCpu = document.getElementById('top-cpu-val');
+                        if (topCpu) topCpu.innerText = data.cpu;
+                        const dashCpu = document.getElementById('dash-cpu-val');
+                        if (dashCpu) dashCpu.innerText = data.cpu;
+                    }
+                    if (data.ram) {
+                        const topRam = document.getElementById('top-ram-val');
+                        if (topRam) topRam.innerText = data.ram;
+                    }
+                    if (data.ram_pct) {
+                        const dashRam = document.getElementById('dash-ram-val');
+                        if (dashRam) dashRam.innerText = data.ram_pct;
+                        const dashFill = document.getElementById('dash-ram-fill');
+                        if (dashFill) dashFill.style.width = data.ram_pct;
+                    }
+                    if (data.temp) {
+                        const topTemp = document.getElementById('top-temp-val');
+                        if (topTemp) topTemp.innerText = data.temp;
+                    }
+                    if (data.fan) {
+                        const topFan = document.getElementById('top-fan-val');
+                        if (topFan) topFan.innerText = data.fan;
+                    }
+                    if (data.storage_text) {
+                        liveStorageText = data.storage_text;
+                    }
+                    if (data.disk_used && data.disk_avail) {
+                        const tUsed = document.getElementById('table-disk-used');
+                        if (tUsed) tUsed.innerText = `${data.disk_used} (${data.disk_pct})`;
+                        const tAvail = document.getElementById('table-disk-avail');
+                        if (tAvail) tAvail.innerText = data.disk_avail;
+                    }
+                    updateClock();
+                })
+                .catch(() => {});
+        }
+
+        function updateClock() {
+            const now = new Date();
+            const timeStr = now.toTimeString().split(' ')[0];
+            const clockEl = document.getElementById('live-clock');
+            if (clockEl) clockEl.innerText = timeStr;
+        }
+
+        // AGGIORNAMENTO MANUALE ISTANTANEO CON TASTO
+        function manualRefresh() {
+            const icon = document.getElementById('refresh-icon');
+            const label = document.getElementById('refresh-label');
+            if (icon) {
+                icon.style.transform = 'rotate(360deg)';
+                icon.style.transition = 'transform 0.5s ease';
+            }
+            if (label) label.innerText = 'Lettura NAS...';
+
+            fetchLiveStatus();
+            renderCurrentFolder(true);
+            renderTree();
+
+            setTimeout(() => {
+                if (icon) {
+                    icon.style.transform = 'rotate(0deg)';
+                    icon.style.transition = 'none';
+                }
+                if (label) label.innerText = '✓ Aggiornato';
+                setTimeout(() => {
+                    if (label) label.innerText = 'Aggiorna Adesso';
+                }, 1400);
+            }, 500);
+        }
+
+        // LOGIN E NAVIGAZIONE TAB
+        function doLogin(mode) {
+            const user = document.getElementById('login-username').value;
+            const screen = document.getElementById('login-screen');
+            screen.classList.add('hidden');
+            document.getElementById('logged-user-name').innerText = user;
+            if (mode === 'user') {
+                document.getElementById('avatar-user').innerText = 'US';
+                document.getElementById('avatar-user').style.background = '#3498db';
+                document.getElementById('logged-user-role').innerText = 'Standard User';
+            } else {
+                document.getElementById('avatar-user').innerText = 'AD';
+                document.getElementById('avatar-user').style.background = '#00bcd4';
+                document.getElementById('logged-user-role').innerText = 'Administrator';
+            }
+            switchTab('browser_file');
+        }
+
+        function doLogout() {
+            document.getElementById('login-screen').classList.remove('hidden');
+        }
+
+        const tabTitles = {
+            browser_file: "Browser File Operativo (File Manager)",
+            dashboard: "Dashboard & Monitor Risorse",
+            storage: "Storage Pools & S.M.A.R.T.",
+            sessions: "Sessioni Attive & Utenti",
+            packages: "Package Zyxel Installati (12 App)",
+            network_services: "Rete TCP/IP, FTP & Twonky DLNA",
+            shares: "Condivisioni di Rete (10 Share SMB)",
+            power: "Alimentazione & Controllo Remoto",
+            system: "Manutenzione & Backup Config"
+        };
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.view-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+
+            const targetTab = document.getElementById('tab-' + tabId);
+            if (targetTab) {
+                targetTab.classList.add('active');
+            }
+
+            document.getElementById('page-title').innerText = tabTitles[tabId] || "Pannello di Controllo";
+
+            const items = document.querySelectorAll('.menu-item');
+            items.forEach(item => {
+                if (item.getAttribute('onclick') && item.getAttribute('onclick').includes(tabId)) {
+                    item.classList.add('active');
+                }
+            });
+
+            if (tabId === 'browser_file') {
+                renderCurrentFolder();
+                renderTree();
+            }
+        }
+
+        function openShareInExplorer(shareName) {
+            switchTab('browser_file');
+            openFolder(shareName);
+        }
+
+        // GESTIONE MODALE PROCESSI ATTIVI (TASK MANAGER)
+        let allProcesses = [];
+        let procInterval = null;
+
+        function openProcessesModal() {
+            const modal = document.getElementById('processes-modal');
+            if (modal) modal.style.display = 'flex';
+            fetchProcesses();
+            if (!procInterval) {
+                procInterval = setInterval(fetchProcesses, 4000);
+            }
+        }
+
+        function closeProcessesModal() {
+            const modal = document.getElementById('processes-modal');
+            if (modal) modal.style.display = 'none';
+            if (procInterval) {
+                clearInterval(procInterval);
+                procInterval = null;
+            }
+        }
+
+        function fetchProcesses() {
+            fetch(API_BASE + '/processes?nocache=' + Date.now())
+                .then(r => r.json())
+                .then(d => {
+                    allProcesses = d.processes || [];
+                    const tEl = document.getElementById('pm-total');
+                    if (tEl) tEl.innerText = d.total || allProcesses.length;
+                    const lEl = document.getElementById('pm-load');
+                    if (lEl) lEl.innerText = d.load || '--';
+                    renderProcessesTable();
+                })
+                .catch(() => {});
+        }
+
+        function filterProcessesTable() {
+            renderProcessesTable();
+        }
+
+        function renderProcessesTable() {
+            const tbody = document.getElementById('pm-table-body');
+            if (!tbody) return;
+            const filterInput = document.getElementById('pm-filter');
+            const query = (filterInput ? filterInput.value : '').toLowerCase().trim();
+
+            const filtered = allProcesses.filter(p => {
+                if (!query) return true;
+                return p.cmd.toLowerCase().includes(query) || 
+                       p.user.toLowerCase().includes(query) || 
+                       p.pid.includes(query);
+            });
+
+            tbody.innerHTML = '';
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 30px; color: var(--text-muted);">Nessun processo corrispondente al filtro.</td></tr>';
+                return;
+            }
+
+            filtered.forEach(p => {
+                const tr = document.createElement('tr');
+                
+                let badge = '<span class="badge-pill badge-cyan">Sistema</span>';
+                if (p.cmd.includes('smbd') || p.cmd.includes('nmbd')) {
+                    badge = '<span class="badge-pill badge-blue">Samba SMB</span>';
+                } else if (p.cmd.includes('httpd') || p.cmd.includes('wsgi')) {
+                    badge = '<span class="badge-pill badge-purple">Web Core</span>';
+                } else if (p.cmd.includes('sshd')) {
+                    badge = '<span class="badge-pill badge-green">SSH</span>';
+                } else if (p.cmd.includes('nas_backend')) {
+                    badge = '<span class="badge-pill badge-green">API TrueNAS</span>';
+                } else if (p.cmd.includes('syslog')) {
+                    badge = '<span class="badge-pill badge-orange">Syslog</span>';
+                } else if (p.cmd.startsWith('[')) {
+                    badge = '<span class="badge-pill badge-cyan" style="opacity:0.7;">Kernel</span>';
+                }
+
+                tr.innerHTML = `
+                    <td><strong>${p.pid}</strong></td>
+                    <td><span style="color: ${p.user==='root'?'var(--accent-cyan)':'var(--text-secondary)'}; font-weight: 600;">${p.user}</span></td>
+                    <td style="font-family: monospace; color: var(--accent-orange); font-weight: 600;">${p.vsz}</td>
+                    <td><span class="badge-pill badge-green">${p.stat}</span></td>
+                    <td style="font-family: monospace; font-size: 11px;">
+                        ${badge} <span style="color: #fff; margin-left: 6px;">${p.cmd}</span>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function refreshUsbStatus() {
+            try {
+                const res = await fetch("http://" + (window.location.hostname || "192.168.1.100") + ":8088/api/system/usb");
+                if (res.ok) {
+                    const data = await res.json();
+                    const front = data.front_usb3 || {};
+                    const frontDesc = document.getElementById('usb-front-desc');
+                    const frontBadge = document.getElementById('usb-front-badge');
+                    if (frontDesc && frontBadge) {
+                        if (front.connected) {
+                            frontDesc.textContent = front.device || "Dispositivo USB 3.0 Connesso";
+                            frontDesc.style.color = "#34d399";
+                            frontBadge.textContent = "⚡ ATTIVA";
+                            frontBadge.style.background = "rgba(16, 185, 129, 0.2)";
+                            frontBadge.style.color = "#34d399";
+                            frontBadge.style.borderColor = "rgba(16, 185, 129, 0.4)";
+                        } else {
+                            frontDesc.textContent = "Nessun dispositivo connesso · Tasto Copy pronto";
+                            frontDesc.style.color = "var(--text-muted)";
+                            frontBadge.textContent = "● LIBERA";
+                            frontBadge.style.background = "rgba(100, 116, 139, 0.2)";
+                            frontBadge.style.color = "#94a3b8";
+                            frontBadge.style.borderColor = "rgba(100, 116, 139, 0.4)";
+                        }
+                    }
+                    const r1 = data.rear_usb1 || {};
+                    const r1Desc = document.getElementById('usb-rear1-desc');
+                    const r1Badge = document.getElementById('usb-rear1-badge');
+                    if (r1Desc && r1Badge) {
+                        if (r1.connected) {
+                            r1Desc.textContent = r1.device || "Dispositivo USB Connesso";
+                            r1Desc.style.color = "#34d399";
+                            r1Badge.textContent = "⚡ ATTIVA";
+                            r1Badge.style.background = "rgba(16, 185, 129, 0.2)";
+                            r1Badge.style.color = "#34d399";
+                            r1Badge.style.borderColor = "rgba(16, 185, 129, 0.4)";
+                        } else {
+                            r1Desc.textContent = "Nessun dispositivo connesso";
+                            r1Desc.style.color = "var(--text-muted)";
+                            r1Badge.textContent = "● LIBERA";
+                            r1Badge.style.background = "rgba(100, 116, 139, 0.2)";
+                            r1Badge.style.color = "#94a3b8";
+                            r1Badge.style.borderColor = "rgba(100, 116, 139, 0.4)";
+                        }
+                    }
+                    const r2 = data.rear_usb2 || {};
+                    const r2Desc = document.getElementById('usb-rear2-desc');
+                    const r2Badge = document.getElementById('usb-rear2-badge');
+                    if (r2Desc && r2Badge) {
+                        if (r2.connected) {
+                            r2Desc.textContent = r2.device || "Dispositivo USB Connesso";
+                            r2Desc.style.color = "#34d399";
+                            r2Badge.textContent = "⚡ ATTIVA";
+                            r2Badge.style.background = "rgba(16, 185, 129, 0.2)";
+                            r2Badge.style.color = "#34d399";
+                            r2Badge.style.borderColor = "rgba(16, 185, 129, 0.4)";
+                        } else {
+                            r2Desc.textContent = "Nessun dispositivo connesso";
+                            r2Desc.style.color = "var(--text-muted)";
+                            r2Badge.textContent = "● LIBERA";
+                            r2Badge.style.background = "rgba(100, 116, 139, 0.2)";
+                            r2Badge.style.color = "#94a3b8";
+                            r2Badge.style.borderColor = "rgba(100, 116, 139, 0.4)";
+                        }
+                    }
+                }
+            } catch (e) {
+                console.warn("USB query:", e);
+            }
+        }
+
+        // INIZIALIZZAZIONE ALL'AVVIO CON AUTO-REFRESH LIVE CONTINUO
+        window.onload = function() {
+            renderCurrentFolder();
+            renderTree();
+            fetchLiveStatus();
+            refreshUsbStatus();
+            // Polling hardware e telemetria ogni 4 secondi
+            setInterval(fetchLiveStatus, 4000);
+            // Polling stato porte USB ogni 6 secondi
+            setInterval(refreshUsbStatus, 6000);
+            // Polling file e cartelle ogni 3 secondi in tempo reale
+            setInterval(function() {
+                const activeTab = document.querySelector('.view-tab.active');
+                if (activeTab && activeTab.id === 'tab-browser_file') {
+                    renderCurrentFolder(true);
+                }
+            }, 3000);
+        };
+    </script>
+
+    <!-- MODALE TASK MANAGER PROCESSI ATTIVI -->
+    <div id="processes-modal" style="display: none; position: fixed; inset: 0; z-index: 10000; background: rgba(8, 11, 17, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); align-items: center; justify-content: center;" onclick="if(event.target===this) closeProcessesModal()">
+        <div style="width: 880px; max-width: 95vw; height: 80vh; background: #161e2b; border: 1px solid var(--border-ui); border-radius: 14px; box-shadow: 0 25px 60px rgba(0,0,0,0.85); display: flex; flex-direction: column; overflow: hidden;">
+            <div style="padding: 16px 24px; border-bottom: 1px solid var(--border-ui); display: flex; justify-content: space-between; align-items: center; background: #111722;">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <div style="width: 34px; height: 34px; border-radius: 8px; background: rgba(52, 152, 219, 0.2); border: 1px solid var(--accent-blue); display: flex; align-items: center; justify-content: center; font-size: 18px;">⚡</div>
+                    <div>
+                        <div style="font-weight: 700; font-size: 16px; color: #fff;">Task Manager · Processi Attivi sul NAS</div>
+                        <div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">Telemetria Kernel Linux BusyBox · Zyxel NSA325 v2 (192.168.1.100)</div>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <button class="btn-action" onclick="fetchProcesses()" style="padding: 6px 14px; font-size: 12px; display: inline-flex; align-items: center; gap: 6px;">🔄 Aggiorna</button>
+                    <button class="btn-logout" onclick="closeProcessesModal()" style="font-size: 18px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 6px; cursor: pointer;">✕</button>
+                </div>
+            </div>
+            
+            <div style="padding: 12px 24px; border-bottom: 1px solid var(--border-ui); display: flex; justify-content: space-between; align-items: center; gap: 16px; background: rgba(17, 23, 34, 0.5);">
+                <div style="display: flex; gap: 20px; font-size: 12px;">
+                    <div>Processi attivi: <strong id="pm-total" style="color: var(--accent-cyan);">--</strong></div>
+                    <div>Carico CPU (1m, 5m, 15m): <strong id="pm-load" style="color: var(--accent-green);">--</strong></div>
+                </div>
+                <input type="text" id="pm-filter" placeholder="Filtra processi (es. smb, python, ssh, root)..." onkeyup="filterProcessesTable()" style="background: var(--bg-body); border: 1px solid var(--border-ui); color: #fff; padding: 6px 14px; border-radius: 6px; font-size: 12px; width: 280px; outline: none;">
+            </div>
+
+            <div style="flex: 1; overflow-y: auto; padding: 0 24px 20px;">
+                <table class="custom-table" style="width: 100%; margin-top: 10px; font-size: 12px;">
+                    <thead>
+                        <tr>
+                            <th style="width: 75px;">PID</th>
+                            <th style="width: 90px;">Utente</th>
+                            <th style="width: 95px;">Memoria</th>
+                            <th style="width: 80px;">Stato</th>
+                            <th>Comando / Servizio</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pm-table-body">
+                        <tr><td colspan="5" style="text-align: center; padding: 40px; color: var(--text-muted);">Caricamento processi dal NAS in corso...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

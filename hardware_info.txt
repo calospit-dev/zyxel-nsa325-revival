@@ -1,0 +1,35 @@
+# CARTA D'IDENTITÀ HARDWARE & SISTEMA - NAS ZYXEL (192.168.1.100)
+Rilevamento eseguito: 2026-10-30 10:50
+
+## 1. Modello Hardware
+- **Nome Host / Modello:** Zyxel NSA325 (versione NSA325 v1/v2 - Dual Bay SATA)
+- **Architettura CPU:** Marvell Kirkwood Feroceon 88FR131 rev 1 (ARMv5TE)
+- **Frequenza CPU:** 1.6 GHz (1600 MHz - BogoMIPS: 1599)
+- **Core CPU:** 1 Core single thread a 1.6GHz
+- **RAM Totale:** 512 MB DDR3 (509.844 KB totali, 307MB usati, 201MB liberi)
+- **Swap su Disco:** 512 MB (attualmente 0% usato)
+
+## 2. Sistema Operativo & Kernel
+- **Kernel Linux:** Linux 2.6.31.8 (armv5tel, compilato Venerdì 23 Giugno 2017)
+- **Firmware:** Stock Zyxel Linux Embedded con BusyBox
+
+## 3. Dischi e Storage (Capacità Reale)
+- **Dischi Interni:** Array RAID / Volume montato su `/i-data/volume1` (/dev/md0)
+- **Capacità Totale:** 3.6 TeraByte (3.6 TB)
+- **Spazio Occupato dai Dati:** 1.0 TB (1019.6 GB)
+- **Spazio Libero Disponibile:** 2.6 TB liberi (occupazione attuale: 28%)
+
+## 4. Servizi in Esecuzione Rilevati (Processi Attivi)
+- **smbd / nmbd:** Samba (condivisione file di rete Windows)
+- **httpd / wsgi:** Server Web Apache per il pannello di controllo Zyxel e Playzone
+- **pure-ftpd:** Server FTP
+- **cupsd:** Server di stampa
+- **sshd:** Server SSH (OpenSSH Zyxel package)
+- **telnetd:** Server Telnet
+- **fileye.pyc / cdsdaemon.pyc:** Servizi multimediali e di sincronizzazione Python proprietari Zyxel
+- **dropbox_hook:** Demone di integrazione Dropbox obsoleto
+
+## 5. Valutazione Tecnica delle Prestazioni (Perché è lento?)
+1. **CPU ARMv5 a 1.6GHz e 512MB RAM:** L'hardware per fare da NAS (storage e trasferimento file) è ancora dignitoso, ma è soffocato da processi in background obsoleti.
+2. **Kernel 2.6.31 del 2017:** È un kernel vecchio che non supporta i protocolli SMB3 moderni con crittografia efficiente.
+3. **Processi "zombie/bloatware":** Demoni come Dropbox hook (le vecchie API Dropbox sono morte da anni), server multimediali e demoni di sincronizzazione consumano oltre 100MB di RAM e cicli CPU inutili.

@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calos Vault OS · Penta Gateway</title>
+  <style>
+    :root {
+      --bg-base: #101012;
+      --bg-surface: #161619;
+      --bg-raised: #1f1f23;
+      --bg-card-hover: #26262b;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(255, 255, 255, 0.16);
+      --border-focus: #3b82f6;
+      --text-main: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --positive: #4cc38a;
+      --positive-bg: rgba(76, 195, 138, 0.1);
+      --positive-border: rgba(76, 195, 138, 0.25);
+      --negative: #e5484d;
+      --negative-bg: rgba(229, 72, 77, 0.1);
+      --negative-border: rgba(229, 72, 77, 0.3);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container {
+      width: 100%;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Topbar */
+    header {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      background: var(--bg-raised);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .brand-text h1 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: #fff;
+      line-height: 1.3;
+      margin-bottom: 6px;
+    }
+    .brand-text p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      letter-spacing: 0.015em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-raised);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      background: var(--positive);
+      border-radius: 50%;
+    }
+
+    .btn-icon-action {
+      background: var(--bg-raised);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .btn-icon-action:hover {
+      background: var(--bg-card-hover);
+      color: #fff;
+      border-color: var(--border-hover);
+    }
+    .btn-icon-action.danger:hover {
+      background: var(--negative-bg);
+      color: #f87171;
+      border-color: var(--negative-border);
+    }
+
+    /* Main Content */
+    main.container {
+      flex: 1;
+      padding: 32px 24px 56px;
+    }
+    .section-header {
+      margin-bottom: 40px;
+    }
+    .section-title {
+      font-size: 0.80rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      margin-bottom: 14px;
+      line-height: 1.35;
+    }
+    .section-desc {
+      font-size: 0.95rem;
+      color: #d4d4d8;
+      line-height: 1.65;
+      max-width: 820px;
+    }
+
+    /* 5-Card Grid */
+    .gateway-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .gateway-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-decoration: none;
+      color: inherit;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    }
+    .gateway-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-hover);
+      transform: translateY(-2px);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 18px;
+    }
+    .card-icon-box {
+      width: 44px;
+      height: 44px;
+      background: var(--bg-raised);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-main);
+    }
+    .card-tag {
+      font-size: 0.72rem;
+      font-weight: 500;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .card-tag.warning {
+      background: rgba(245, 158, 11, 0.1);
+      border-color: rgba(245, 158, 11, 0.25);
+      color: #fcd34d;
+    }
+
+    .card-title {
+      font-size: 1.18rem;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 10px;
+      letter-spacing: -0.015em;
+      line-height: 1.3;
+    }
+    .card-desc {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      margin-bottom: 22px;
+      min-height: 48px;
+    }
+
+    .features-list {
+      list-style: none;
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .feature-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+    .feature-item svg {
+      flex-shrink: 0;
+      width: 14px;
+      height: 14px;
+      stroke: var(--text-muted);
+      margin-top: 2px;
+    }
+    .feature-item strong {
+      color: #e4e4e7;
+      font-weight: 500;
+    }
+
+    .card-footer-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 10px 14px;
+      background: var(--bg-raised);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-main);
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .gateway-card:hover .card-footer-btn {
+      background: #27272e;
+      border-color: rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+    .card-footer-btn svg {
+      transition: transform 0.15s ease;
+    }
+    .gateway-card:hover .card-footer-btn svg {
+      transform: translateX(3px);
+    }
+
+    /* Footer Telemetry Strip */
+    footer {
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      padding: 18px 0;
+    }
+    .telemetry-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.78rem;
+    }
+    .telemetry-items {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .telem-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .telem-label {
+      color: var(--text-muted);
+    }
+    .telem-val {
+      color: #fff;
+      font-weight: 500;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+    }
+    .telem-sep {
+      color: rgba(255, 255, 255, 0.15);
+    }
+    .specs-note {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Modal Backdrop */
+    .modal-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      width: 90%;
+      max-width: 440px;
+      padding: 24px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+    .modal-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+    .modal-desc {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+    .btn {
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn-secondary {
+      background: var(--bg-raised);
+      border-color: var(--border);
+      color: var(--text-main);
+    }
+    .btn-secondary:hover {
+      background: var(--bg-card-hover);
+    }
+    .btn-danger {
+      background: var(--negative);
+      color: #fff;
+    }
+    .btn-danger:hover {
+      background: #c93b40;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Topbar -->
+  <header>
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+            <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+            <line x1="6" y1="6" x2="6.01" y2="6"></line>
+            <line x1="6" y1="18" x2="6.01" y2="18"></line>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Calos Vault OS</h1>
+          <p>Penta Gateway · Zyxel NSA325 v2</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="status-badge">
+          <span class="status-dot"></span>
+          <span>NAS Online · 192.168.1.100</span>
+        </div>
+        <button class="btn-icon-action" title="Riavvia NAS" onclick="openPowerModal('reboot')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="1 4 1 10 7 10"></polyline>
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+          </svg>
+        </button>
+        <button class="btn-icon-action danger" title="Spegni NAS" onclick="openPowerModal('poweroff')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
+            <line x1="12" y1="2" x2="12" y2="12"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content: I 5 Pilastri Core -->
+  <main class="container">
+    <div class="gateway-grid">
+
+      <!-- Modulo 1: TrueNAS SCALE Core -->
+      <a href="/pkg/truenas/" class="gateway-card">
+        <div>
+          <div class="card-top">
+            <div class="card-icon-box">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                <line x1="8" y1="21" x2="16" y2="21"></line>
+                <line x1="12" y1="17" x2="12" y2="21"></line>
+              </svg>
+            </div>
+            <span class="card-tag">Storage & Sistema</span>
+          </div>
+          <h2 class="card-title">TrueNAS SCALE Core</h2>
+          <p class="card-desc">Control center per il monitoraggio hardware, la telemetria live del disco WD Red 4TB e l'esplorazione rapida del filesystem.</p>
+          <ul class="features-list">
+            <li class="feature-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span><strong>File Explorer:</strong> upload, download e navigazione cartelle</span>
+            </li>
+            <li class="feature-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span><strong>Monitoraggio hardware:</strong> CPU, RAM, ventole e stato SMART</span>
+            </li>
+            <li class="feature-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span><strong>Gestione alimentazione:</strong> riavvio e spegnimento controllato</span>
+            </li>
+          </ul>
+        </div>
+        <div class="card-footer-btn">
+          <span>Accedi a TrueNAS Core</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </div>
+      </a>
+
+      <!-- Modulo 2: Google Drive Vault -->
+      <a href="/pkg/gdrive/" class="gateway-card">
+        <div>
+          <div class="card-top">
+            <div class="card-icon-box">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"></path>
+              </svg>
+            </div>
+            <span class="card-tag">Cloud Sync</span>
+          </div>
+          <h2 class="card-title">Google Drive Vault</h2>
+          <p class="card-desc">Pannello per la sincronizzazione incrementale multi-account dei dati cloud Google Drive direttamente sul volume locale.</p>
+          <ul class="features-list">
+            <li class="feature-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span><strong>Multi-account:</strong> cartelle dedicate per ciascun account email</span>
+            </li>
+            <li class="feature-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span><strong>Motore Rclone:</strong> sincronizzazione incrementale bidirezionale</span>
+            </li>
+            <li class="feature-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span><strong>Schedulatore:</strong> pianificazione oraria e salvataggio notturno</span>
+            </li>
+          </ul>
+        </div>
+        <div class="card-footer-btn">
+          <span>Accedi a Google Drive</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </div>
+      </a>
+
+      <!-- Modulo 3: Piwigo Photo Gallery -->
+      <a href="/pkg/piwigo/" class="gateway-card">
+        <div>
+          <div class="card-top">
+            <div class="card-icon-box">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <polyline points="21 15 16 10 5 21"></polyline>
+              </svg>
+            </div>
+            <span class="card-tag">Multimediale</span>
+          </div>
+          <h2 class="card-title">Piwigo Photo Gallery</h2>
+          <p class="card-desc">Galleria fotografica e visualizzatore video per l'archivio dei ricordi digitali storici consultabile da PC, tablet o smartphone.</p>
+          <ul class="features-list">
+            <li class="feature-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span><strong>Cronologia catalogata:</strong> archivio organizzato per anno e mese</span>
+            </li>
+            <li class="feature-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span><strong>Player integrato:</strong> streaming locale di filmati e foto ad alta definizione</span>
+            </li>
+            <li class="feature-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span><strong>Layout responsive:</strong> interfaccia adattiva per schermi desktop e mobile</span>
+            </li>
+          </ul>
+        </div>
+        <div class="card-footer-btn">
+          <span>Apri Galleria Foto</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </div>
+      </a>
+
+      <!-- Modulo 4: WP-Vault Manager (5° Pannello - Scheda Informativa Staging) -->
+      <a href="/pkg/wpvault/" class="gateway-card">
+        <div>
+          <div class="card-top">
+            <div class="card-icon-box">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+                <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+                <line x1="6" y1="6" x2="6.01" y2="6"></line>
+                <line x1="6" y1="18" x2="6.01" y2="18"></line>
+                <path d="M12 10v4"></path>
+                <path d="M9 12h6"></path>
+              </svg>
+            </div>
+            <span class="card-tag warning">In sviluppo · Staging</span>
+          </div>
+          <h2 class="card-title">WP-Vault Manager</h2>
+          <p class="card-desc">Centrale automatizzata per il salvataggio dei 12 siti web WordPress censiti (File system integrali e Database MySQL Zero-Plugin).</p>
+          <ul class="features-list">
+            <li class="feature-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span><strong>12 siti censiti:</strong> download FTP sincrono e gestione REST API</span>
+            </li>
+            <li class="feature-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span><strong>Destinazione NAS:</strong> cartella predisposta in WP-Vault-Backups</span>
+            </li>
+            <li class="feature-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span><strong>Stato modulo:</strong> in fase di completamento e collaudo locale</span>
+            </li>
+          </ul>
+        </div>
+        <div class="card-footer-btn">
+          <span>Verifica stato modulo WP-Vault</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </div>
+      </a>
+
+      <!-- Modulo 5: Zyxel Native Admin -->
+      <a href="/r51009,/adv,/loginwrap.html" class="gateway-card">
+        <div>
+          <div class="card-top">
+            <div class="card-icon-box">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+              </svg>
+            </div>
+            <span class="card-tag">Amministrazione</span>
+          </div>
+          <h2 class="card-title">Zyxel Native Admin</h2>
+          <p class="card-desc">Pannello di fabbrica originale del firmware Zyxel V4.81 mantenuto intatto per interventi di basso livello su dischi e rete.</p>
+          <ul class="features-list">
+            <li class="feature-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span><strong>Firmware stock:</strong> configurazione nativa originale al 100%</span>
+            </li>
+            <li class="feature-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span><strong>Gestione volumi:</strong> diagnostica RAID, formattazione e quote disco</span>
+            </li>
+            <li class="feature-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span><strong>Impostazioni TCP/IP:</strong> parametri di rete, DNS, Samba e utenti locali</span>
+            </li>
+          </ul>
+        </div>
+        <div class="card-footer-btn">
+          <span>Accedi ad Admin Zyxel</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </div>
+      </a>
+
+    </div>
+  </main>
+
+  <!-- Telemetria Live Strip in Footer -->
+  <footer>
+    <div class="container telemetry-row">
+      <div class="telemetry-items">
+        <div class="telem-box">
+          <span class="telem-label">CPU Kirkwood:</span>
+          <span class="telem-val" id="live-cpu">0.1%</span>
+        </div>
+        <span class="telem-sep">·</span>
+        <div class="telem-box">
+          <span class="telem-label">RAM libera:</span>
+          <span class="telem-val" id="live-ram">438 MB (88%)</span>
+        </div>
+        <span class="telem-sep">·</span>
+        <div class="telem-box">
+          <span class="telem-label">Spazio WD Red 4TB:</span>
+          <span class="telem-val" id="live-disk">3.5 TB liberi</span>
+        </div>
+        <span class="telem-sep">·</span>
+        <div class="telem-box">
+          <span class="telem-label">Temp:</span>
+          <span class="telem-val" id="live-temp">38°C</span>
+        </div>
+        <span class="telem-sep">·</span>
+        <div class="telem-box">
+          <span class="telem-label">Ventola:</span>
+          <span class="telem-val" id="live-fan">1130 RPM</span>
+        </div>
+      </div>
+      <div class="specs-note">
+        Marvell Kirkwood 1.6 GHz · 512 MB DDR3 · WD Red 4TB SATA · Gigabit LAN
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal Spegnimento / Riavvio -->
+  <div class="modal-backdrop" id="powerModal" onclick="if(event.target===this)closePowerModal()">
+    <div class="modal-box">
+      <h3 class="modal-title" id="powerModalTitle">Conferma Operazione</h3>
+      <p class="modal-desc" id="powerModalDesc">Descrizione operazione.</p>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="closePowerModal()">Annulla</button>
+        <button class="btn btn-danger" id="powerModalConfirmBtn" onclick="confirmPowerAction()">Conferma</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentPowerAction = 'reboot';
+
+    function openPowerModal(action) {
+      currentPowerAction = action;
+      const modal = document.getElementById('powerModal');
+      const title = document.getElementById('powerModalTitle');
+      const desc = document.getElementById('powerModalDesc');
+      const btn = document.getElementById('powerModalConfirmBtn');
+
+      if (action === 'reboot') {
+        title.textContent = 'Conferma riavvio NAS';
+        desc.textContent = 'Verrà eseguito un flush di sicurezza sulla cache dei dischi e il sistema Zyxel NSA325 v2 verrà riavviato. Sarà nuovamente disponibile in circa 60 secondi.';
+        btn.textContent = 'Riavvia adesso';
+        btn.className = 'btn btn-primary';
+      } else {
+        title.textContent = 'Conferma spegnimento NAS';
+        desc.textContent = 'Verrà eseguito il flush completo dei dati (sync) e il NAS verrà spento in sicurezza per prevenire corruzioni del filesystem. Per riaccenderlo premi il tasto frontale sul dispositivo.';
+        btn.textContent = 'Spegni adesso';
+        btn.className = 'btn btn-danger';
+      }
+      modal.classList.add('open');
+    }
+
+    function closePowerModal() {
+      document.getElementById('powerModal').classList.remove('open');
+    }
+
+    async function confirmPowerAction() {
+      closePowerModal();
+      const endpoint = currentPowerAction === 'reboot' ? '/api/power/reboot' : '/api/power/shutdown';
+      try {
+        await fetch(`http://${window.location.hostname}:8088${endpoint}`, { method: 'POST', mode: 'no-cors' });
+      } catch (e) {
+        // Fallback o timeout
+      }
+      alert(currentPowerAction === 'reboot' ? 'Comando di riavvio inviato al NAS.' : 'Comando di spegnimento inviato al NAS.');
+    }
+
+    // Telemetria live dal backend del NAS (porta 8088)
+    async function updateTelemetry() {
+      try {
+        const host = window.location.hostname || '192.168.1.100';
+        const res = await fetch(`http://${host}:8088/api/status`, { mode: 'cors' });
+        if (res.ok) {
+          const d = await res.json();
+          if (d.cpu) document.getElementById('live-cpu').textContent = d.cpu;
+          if (d.ram) {
+            const freeMatch = d.ram.match(/(\d+)\s*\/\s*(\d+)/);
+            if (freeMatch) {
+              const freeMB = parseInt(freeMatch[2]) - parseInt(freeMatch[1]);
+              const pct = 100 - parseInt(d.ram_pct || 15);
+              document.getElementById('live-ram').textContent = `${freeMB} MB (${pct}%)`;
+            }
+          }
+          if (d.disk_avail) {
+            document.getElementById('live-disk').textContent = `${d.disk_avail} liberi`;
+          }
+          if (d.temp) document.getElementById('live-temp').textContent = d.temp;
+          if (d.fan) document.getElementById('live-fan').textContent = d.fan;
+        }
+      } catch (e) {
+        // In attesa
+      }
+    }
+
+    updateTelemetry();
+    setInterval(updateTelemetry, 5000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+*.conf
+*.cer
+*.crt
+*.key
+*.pem
+tools_gdrive/rclone.exe
+tools_gdrive/plink.exe
+tools_gdrive/pscp.exe
+tools_gdrive/new_remote.conf
+demo_piwigo/
+WP-Vault-Backups/
+configs/*.tar.gz
+__pycache__/
+*.pyc

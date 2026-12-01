@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WP-Vault Manager · Calos Vault OS</title>
+  <style>
+    :root {
+      --bg-base: #101012;
+      --bg-surface: #161619;
+      --bg-raised: #1f1f23;
+      --bg-card-hover: #26262b;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(255, 255, 255, 0.16);
+      --border-focus: #3b82f6;
+      --text-main: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --positive: #4cc38a;
+      --positive-bg: rgba(76, 195, 138, 0.1);
+      --positive-border: rgba(76, 195, 138, 0.25);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.1);
+      --amber-border: rgba(245, 158, 11, 0.25);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    header {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--bg-raised);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+    }
+    .brand-text h1 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #fff;
+    }
+    .brand-text p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .btn-secondary {
+      background: var(--bg-raised);
+      border-color: var(--border);
+      color: var(--text-main);
+    }
+    .btn-secondary:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-hover);
+      color: #fff;
+    }
+
+    /* Main Content */
+    main {
+      flex: 1;
+      padding: 32px 0 48px;
+    }
+
+    .status-banner {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin-bottom: 28px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+    .banner-icon {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      color: var(--amber);
+      margin-top: 1px;
+    }
+    .banner-content h2 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #fcd34d;
+      margin-bottom: 4px;
+    }
+    .banner-content p {
+      font-size: 0.82rem;
+      color: #e2e8f0;
+      line-height: 1.5;
+    }
+
+    .card-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    .card-panel-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .storage-info-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--bg-raised);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.82rem;
+    }
+    .storage-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--positive-bg);
+      border: 1px solid var(--positive-border);
+      color: var(--positive);
+    }
+    .storage-status-pill span.dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--positive);
+    }
+
+    /* Sites Grid */
+    .sites-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 12px;
+    }
+    .site-box {
+      background: var(--bg-raised);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .site-box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .site-name {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #fff;
+    }
+    .site-badge {
+      font-size: 0.68rem;
+      padding: 1px 6px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .site-folder {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: #93c5fd;
+    }
+
+    /* Footer */
+    footer {
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      padding: 16px 0;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+            <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+            <line x1="6" y1="6" x2="6.01" y2="6"></line>
+            <line x1="6" y1="18" x2="6.01" y2="18"></line>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>WP-Vault Manager</h1>
+          <p>Disaster recovery WordPress · Calos Vault OS (5° Pilastro)</p>
+        </div>
+      </div>
+      <div>
+        <a href="/pkg/portal/" class="btn btn-secondary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          Torna al Portale Gateway
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Avviso Modulo in Sviluppo -->
+    <div class="status-banner">
+      <div class="banner-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+      </div>
+      <div class="banner-content">
+        <h2>Modulo in fase di sviluppo e collaudo locale</h2>
+        <p>
+          Il motore di backup automatico e sincronizzazione remota dei 12 siti web WordPress è attualmente in fase di sviluppo e collaudo controllato in locale. Per garantire la massima sicurezza del NAS, il demone di background non è ancora stato reso operativo in produzione su questa macchina. La scheda informativa e la destinazione su disco sono già configurate e pronte.
+        </p>
+      </div>
+    </div>
+
+    <!-- Stato Destinazione Disco NAS -->
+    <div class="card-panel">
+      <div class="card-panel-title">
+        <span>Cartella di archiviazione predisposta sul NAS</span>
+        <span class="storage-status-pill"><span class="dot"></span> Pronta su disco</span>
+      </div>
+      <div class="storage-info-row">
+        <div>Percorso sul filesystem del NAS:</div>
+        <div><code style="font-family: var(--font-mono); color: #fff; background: rgba(255,255,255,0.06); padding: 3px 8px; border-radius: 4px;">/i-data/volume1/WP-Vault-Backups/</code></div>
+      </div>
+    </div>
+
+    <!-- 12 Cartelle Siti Censiti -->
+    <div class="card-panel">
+      <div class="card-panel-title">
+        <span>12 Siti Web configurati e relative sottocartelle</span>
+        <span style="font-size: 0.74rem; color: var(--text-muted); font-variant-numeric: tabular-nums;">12 cartelle attive</span>
+      </div>
+
+      <div class="sites-grid">
+        <div class="site-box">
+          <div class="site-box-header">
+            <span class="site-name">Example Site 1</span>
+            <span class="site-badge">FTP</span>
+          </div>
+          <span class="site-folder">WP-Vault-Backups/example_site_1/</span>
+        </div>
+
+        <div class="site-box">
+          <div class="site-box-header">
+            <span class="site-name">Example Campus</span>
+            <span class="site-badge">FTP</span>
+          </div>
+          <span class="site-folder">WP-Vault-Backups/example_site_2_campus/</span>
+        </div>
+
+        <div class="site-box">
+          <div class="site-box-header">
+            <span class="site-name">Example Newsletter</span>
+            <span class="site-badge">FTP</span>
+          </div>
+          <span class="site-folder">WP-Vault-Backups/example_site_3_blog/</span>
+        </div>
+
+        <div class="site-box">
+          <div class="site-box-header">
+            <span class="site-name">Example Portal</span>
+            <span class="site-badge">FTP</span>
+          </div>
+          <span class="site-folder">WP-Vault-Backups/example_site_4_portal/</span>
+        </div>
+
+        <div class="site-box">
+          <div class="site-box-header">
+            <span class="site-name">Personal Portfolio</span>
+            <span class="site-badge">FTP</span>
+          </div>
+          <span class="site-folder">WP-Vault-Backups/portfolio_site/</span>
+        </div>
+
+        <div class="site-box">
+          <div class="site-box-header">
+            <span class="site-name">Example Engineering</span>
+            <span class="site-badge">FTP</span>
+          </div>
+          <span class="site-folder">WP-Vault-Backups/example_engineering/</span>
+        </div>
+
+        <div class="site-box">
+          <div class="site-box-header">
+            <span class="site-name">Example Association</span>
+            <span class="site-badge">FTP</span>
+          </div>
+          <span class="site-folder">WP-Vault-Backups/example_association/</span>
+        </div>
+
+        <div class="site-box">
+          <div class="site-box-header">
+            <span class="site-name">Example Studio</span>
+            <span class="site-badge">FTP</span>
+          </div>
+          <span class="site-folder">WP-Vault-Backups/example_studio/</span>
+        </div>
+
+        <div class="site-box">
+          <div class="site-box-header">
+            <span class="site-name">Example Venue</span>
+            <span class="site-badge">FTP</span>
+          </div>
+          <span class="site-folder">WP-Vault-Backups/example_venue/</span>
+        </div>
+
+        <div class="site-box">
+          <div class="site-box-header">
+            <span class="site-name">Example Cloud</span>
+            <span class="site-badge">FTP</span>
+          </div>
+          <span class="site-folder">WP-Vault-Backups/cloud_example_site_1/</span>
+        </div>
+
+        <div class="site-box">
+          <div class="site-box-header">
+            <span class="site-name">Example Hosting</span>
+            <span class="site-badge">FTP</span>
+          </div>
+          <span class="site-folder">WP-Vault-Backups/example_hosting/</span>
+        </div>
+
+        <div class="site-box">
+          <div class="site-box-header">
+            <span class="site-name">Emel S.r.l.</span>
+            <span class="site-badge">REST API</span>
+          </div>
+          <span class="site-folder">WP-Vault-Backups/emelsrl_com/</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    Calos Vault OS · Zyxel NSA325 v2 (192.168.1.100) · Modulo WP-Vault in fase di staging locale
+  </footer>
+
+</body>
+</html>
