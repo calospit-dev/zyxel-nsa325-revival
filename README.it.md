@@ -30,3 +30,9 @@ Strumenti, script e gateway web unificato per modernizzare ed estendere la vita 
 ## Licenza
 
 MIT
+
+## Evoluzione e Changelog
+
+- **Fase 1 — Ottimizzazione Hardware e OS:** Script di avvio persistente (`Ottimizza_NAS_persistent.sh`), fix SMB e telemetria hardware per NAS Zyxel NSA325 v2 fuori supporto.
+- **Fase 2 — Sync Ibrida Google Drive:** Integrazione automatica con `rclone` e configurazione guidata (`COLLEGA_GOOGLE_DRIVE.py`).
+- **Fase 3 — Gateway Web Unificato (`v1.0.0`):** Aggiunto portale web unificato (`Deploy_NAS/`) con viste storage, sync, galleria e backup.

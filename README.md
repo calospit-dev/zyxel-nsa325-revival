@@ -30,3 +30,9 @@ Tools, scripts, and web gateway interfaces to modernize and extend end-of-life Z
 ## License
 
 MIT
+
+## Evolution & Changelog
+
+- **Phase 1 — Hardware & OS Optimization:** Startup tuning scripts (`Ottimizza_NAS_persistent.sh`), SMB fixes, and hardware telemetry for EOL Zyxel NSA325 v2.
+- **Phase 2 — Google Drive Hybrid Sync:** Integrated `rclone` automation and guided setup (`COLLEGA_GOOGLE_DRIVE.py`).
+- **Phase 3 — Unified Web Gateway (`v1.0.0`):** Added unified web portal (`Deploy_NAS/`) combining storage, sync, gallery, and backup views.
